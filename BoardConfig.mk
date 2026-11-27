@@ -17,7 +17,17 @@
 DEVICE_PATH := device/asus/Z01KD_1
 
 BUILD_BROKEN_DUP_RULES := true
+# The vendor tree ships ~600 Eloquent prebuilt .so/.bin blobs through
+# PRODUCT_COPY_FILES; keep the legacy behaviour (no cc_prebuilt modules).
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+# Kernel 4.4.78 is incompatible with clang 12 (inline asm, constraints, global regs).
+# Build with the GCC 4.9 cross-compiler instead.
+TARGET_KERNEL_CLANG_COMPILE := false
+TARGET_KERNEL_ADDITIONAL_FLAGS := HOSTCC=/home/harry/android/lineage/prebuilts/clang/host/linux-x86/clang-r416183b1/bin/clang
+KERNEL_CC := CC=/home/harry/android/lineage/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-gcc
+KERNEL_LD := LD=/home/harry/android/lineage/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/bin/aarch64-linux-android-ld
 ALLOW_MISSING_DEPENDENCIES := true
+
 
 
 # Architecture

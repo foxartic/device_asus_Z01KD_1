@@ -1,3 +1,4 @@
+
     
 # PRODUCT_SHIPPING_API_LEVEL := 26 makes linkerconfig write an isolated vendor
 # namespace whose permitted_paths stop at /system/vendor, which no 8.1/10 blob
@@ -501,12 +502,6 @@ PRODUCT_COPY_FILES += \
 # *vndk* variant of these (the direct variant is replaced) and a second
 # copy of it lives in system/vendor/lib{,64}/.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.nfc@1.0.so:system/lib/android.hardware.nfc@1.0.so \
-    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.radio.deprecated@1.0.so:system/lib/android.hardware.radio.deprecated@1.0.so \
-    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.radio@1.0.so:system/lib/android.hardware.radio@1.0.so \
-    $(LOCAL_PATH)/prebuilts/system/lib/android.hidl.base@1.0.so:system/lib/android.hidl.base@1.0.so \
-    $(LOCAL_PATH)/prebuilts/system/lib/hw/audio.a2dp.default.so:system/lib/hw/audio.a2dp.default.so \
-    $(LOCAL_PATH)/prebuilts/system/lib/libcap.so:system/lib/libcap.so \
     $(LOCAL_PATH)/prebuilts/system/lib/libqservice.so:system/lib/libqservice.so \
     $(LOCAL_PATH)/prebuilts/system/lib/modules/qca_cld3/qca_cld3_wlan.ko:system/lib/modules/qca_cld3/qca_cld3_wlan.ko \
     $(LOCAL_PATH)/prebuilts/system/lib64/android.hardware.biometrics.fingerprint@2.1.so:system/lib64/android.hardware.biometrics.fingerprint@2.1.so \
@@ -603,7 +598,6 @@ PRODUCT_COPY_FILES += \
 
 # Miscellaneous live-only system files.
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/prebuilts/system/bin/dts_hpx_service:system/bin/dts_hpx_service \
     $(LOCAL_PATH)/prebuilts/system/etc/sensors_init.sh:system/etc/sensors_init.sh \
     $(LOCAL_PATH)/prebuilts/system/etc/wlfx0recovery-resource0xwlf:system/etc/wlfx0recovery-resource0xwlf
 
@@ -646,7 +640,22 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # init.asus.usb.rc only match the "mtp,adb" / "ptp,adb" compositions, so order
 # matters: "adb,mtp" matches nothing and leaves the device unenumerated.
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.usb.config=mtp,adb
-PRODUCT_PROPERTY_OVERRIDES += ro.adb.secure=0
+# ro.adb.secure is set by lineage's PRODUCT_SYSTEM_DEFAULT_PROPERTIES (ro.adb.secure=1)
+
+# Prebuilt vendor APKs (QtiTelephonyService, datastatusnotification, embms) declare
+# <uses-library> tags (com.qualcomm.qcrilhook, com.qualcomm.embmslibrary) that
+# are not registered as build-system libraries; disable the strict check.
+PRODUCT_BROKEN_VERIFY_USES_LIBRARIES := true
 
 # Inherit vendor
 $(call inherit-product, vendor/asus/Z01KD_1/Z01KD_1-vendor.mk)
+
+# restored device prebuilt blobs
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.nfc@1.0.so:system/lib/android.hardware.nfc@1.0.so \
+    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.radio.deprecated@1.0.so:system/lib/android.hardware.radio.deprecated@1.0.so \
+    $(LOCAL_PATH)/prebuilts/system/lib/android.hardware.radio@1.0.so:system/lib/android.hardware.radio@1.0.so \
+    $(LOCAL_PATH)/prebuilts/system/lib/android.hidl.base@1.0.so:system/lib/android.hidl.base@1.0.so \
+    $(LOCAL_PATH)/prebuilts/system/lib/hw/audio.a2dp.default.so:system/lib/hw/audio.a2dp.default.so \
+    $(LOCAL_PATH)/prebuilts/system/lib/libcap.so:system/lib/libcap.so \
+    $(LOCAL_PATH)/prebuilts/system/bin/dts_hpx_service:system/bin/dts_hpx_service
