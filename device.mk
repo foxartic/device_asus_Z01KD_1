@@ -146,4 +146,5 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
 
 # Inherit vendor
-$(call inherit-product, vendor/asus/Z01K/Z01K-vendor.mk)
+# The OrangeFox cloud builder does not ship the ASUS vendor tree.
+$(call inherit-product-if-exists, vendor/asus/Z01K/Z01K-vendor.mk)
