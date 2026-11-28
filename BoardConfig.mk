@@ -19,7 +19,10 @@ TW_THEME := portrait_hdpi
 TW_MAX_BRIGHTNESS := 255
 
 #FSTAB
-TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom 
+# Use the TWRP/OrangeFox recovery.fstab format. The Android-style fstab.qcom
+# is kept for building, but it does not give OrangeFox the mount-point,
+# backup, flashimg, and decryption metadata it needs.
+TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 
 # HIDL
 DEVICE_MANIFEST_FILE := $(DEVICE_PATH)/manifest.xml
@@ -38,6 +41,16 @@ TARGET_2ND_ARCH_VARIANT := armv7-a-neon
 TARGET_2ND_CPU_ABI := armeabi-v7a
 TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := generic
+TARGET_USES_64_BIT_BINDER := true
+TARGET_BOARD_SUFFIX := _64
+
+# Filesystems / mount support
+BOARD_HAS_LARGE_FILESYSTEM := true
+BOARD_VENDORIMAGE_FILE_SYSTEM_TYPE := ext4
+TARGET_USERIMAGES_USE_EXT4 := true
+TARGET_USERIMAGES_USE_F2FS := true
+TARGET_COPY_OUT_VENDOR := vendor
+TW_USE_TOOLBOX := true
 
 # Kernel
 BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200,n8
@@ -86,5 +99,13 @@ TARGET_BOARD_PLATFORM_GPU := qcom-adreno512
 
 #VINTF
 PRODUCT_ENFORCE_VINTF_MANIFEST=false
+
+# OrangeFox / device layout
+OF_AB_DEVICE := 0
+OF_KEEP_FORCED_ENCRYPTION := 1
+OF_DONT_PATCH_ENCRYPTED_DEVICE := 1
+OF_NO_TREBLE_COMPATIBILITY_CHECK := 1
+OF_USE_TWRP_SAR_DETECT := 1
+FOX_MAINTAINER_PATCH_VERSION := 1
 
 -include vendor/asus/Z01K/BoardConfigVendor.mk
