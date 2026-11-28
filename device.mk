@@ -145,6 +145,23 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/wifi/wpa_supplicant.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant.conf \
     $(LOCAL_PATH)/configs/wifi/wpa_supplicant_overlay.conf:$(TARGET_COPY_OUT_VENDOR)/etc/wifi/wpa_supplicant_overlay.conf \
 
+# Recovery ADB
+# post_process_props.py adds persist.sys.usb.config=none to every partition
+# build.prop when the value is missing. Recovery concatenates those props and
+# the last one wins, so set adb explicitly in every partition that can land in
+# the recovery default.prop.
+PRODUCT_VENDOR_PROPERTIES += \
+    persist.sys.usb.config=adb
+
+PRODUCT_ODM_PROPERTIES += \
+    persist.sys.usb.config=adb
+
+PRODUCT_PRODUCT_PROPERTIES += \
+    persist.sys.usb.config=adb
+
+PRODUCT_SYSTEM_EXT_PROPERTIES += \
+    persist.sys.usb.config=adb
+
 # Inherit vendor
 # The OrangeFox cloud builder does not ship the ASUS vendor tree.
 $(call inherit-product-if-exists, vendor/asus/Z01K/Z01K-vendor.mk)
