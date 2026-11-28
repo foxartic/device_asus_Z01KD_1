@@ -4,10 +4,10 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
- TARGET_PREBUILT_KERNEL := device/asus/Z01K/prebuilt/zImage
-PRODUCT_COPY_FILES += \
-    $(TARGET_PREBUILT_KERNEL):kernel
-   
+# The fixed kernel is selected in BoardConfig.mk and staged by the cloud
+# builder. Do not add a second PRODUCT_COPY_FILES rule for $(PRODUCT_OUT)/kernel;
+# that conflicts with the build system kernel rule.
+
 # Audio
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/audio/a2dp_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/a2dp_audio_policy_configuration.xml \
