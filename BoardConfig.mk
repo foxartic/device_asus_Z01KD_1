@@ -58,7 +58,7 @@ TARGET_KERNEL_CONFIG := ze554kl-user_defconfig
 # kernel/asus/Z01K, so building from source leaves ninja with no rule for
 # $(PRODUCT_OUT)/kernel. Use the fixed Image.gz-dtb shipped in this tree.
 # TARGET_KERNEL_SOURCE := kernel/asus/Z01K
-TARGET_PREBUILT_KERNEL := $(call my-dir)/kernel
+TARGET_PREBUILT_KERNEL := device/asus/Z01K/kernel
 
 #PARTITION
 # Partitions - Boot
