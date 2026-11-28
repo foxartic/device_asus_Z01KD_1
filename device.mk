@@ -151,16 +151,20 @@ PRODUCT_COPY_FILES += \
 # the last one wins, so set adb explicitly in every partition that can land in
 # the recovery default.prop.
 PRODUCT_VENDOR_PROPERTIES += \
-    persist.sys.usb.config=adb
+    persist.sys.usb.config=adb \
+    service.adb.root=1
 
 PRODUCT_ODM_PROPERTIES += \
-    persist.sys.usb.config=adb
+    persist.sys.usb.config=adb \
+    service.adb.root=1
 
 PRODUCT_PRODUCT_PROPERTIES += \
-    persist.sys.usb.config=adb
+    persist.sys.usb.config=adb \
+    service.adb.root=1
 
 PRODUCT_SYSTEM_EXT_PROPERTIES += \
-    persist.sys.usb.config=adb
+    persist.sys.usb.config=adb \
+    service.adb.root=1
 
 # Inherit vendor
 # The OrangeFox cloud builder does not ship the ASUS vendor tree.
