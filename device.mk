@@ -153,6 +153,7 @@ PRODUCT_PACKAGES += \
     init.asus.usb.rc \
     init.qcom.factory.rc \
     init.qcom.rc \
+    init.recovery.qcom.rc \
     init.target.rc \
     fstab.qcom \
     fstab.qcom.ramdisk \

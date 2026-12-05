@@ -1,0 +1,10 @@
+# Recovery ramdisk only. bootable/recovery/etc/init.rc imports
+# /init.recovery.${ro.hardware}.rc and never reads init.target.rc, so recovery
+# inherited the fstab's /dev/block/bootdevice paths without the symlink that
+# makes them exist. Every by-name open then failed (format /cache, wipe /data,
+# clear the BCB in /misc) and mke2fs exited 1 on a device node that was not
+# there. init.target.rc does the same two steps for the boot ramdisk.
+
+on fs
+    wait /dev/block/platform/soc/${ro.boot.bootdevice}
+    symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
