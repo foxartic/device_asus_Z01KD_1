@@ -5,6 +5,14 @@
 /(vendor|system/vendor)/bin/hw/vendor\.nxp\.hardware\.nfc@1\.0-service      u:object_r:hal_nfc_default_exec:s0
 /(vendor|system/vendor)/bin/gxFpDaemon                                      u:object_r:gx_fpd_exec:s0
 
+# The Adreno kgsl node ships with the generic 'device' label, so every app and
+# HAL that opens /dev/kgsl-3d0 trips an avc denial (and floods the audit log in
+# permissive mode). Label it gpu_device, which is what AOSP's gpu HALs expect.
+/dev/kgsl               u:object_r:gpu_device:s0
+/dev/kgsl-2d0           u:object_r:gpu_device:s0
+/dev/kgsl-2d1           u:object_r:gpu_device:s0
+/dev/kgsl-3d0           u:object_r:gpu_device:s0
+
 # AOSP labels only the exact android.hardware.boot@1.x-service file names, so the
 # dt-local bootctl needs its own: as vendor_file init execs it without
 # transitioning to hal_bootctl_default and the missing IBootControl registration
