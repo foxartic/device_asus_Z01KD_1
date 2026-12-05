@@ -14,14 +14,13 @@
 # limitations under the License.
 #
 
-# lineage_* is the LineageOS product; arrow_* is the ArrowOS product.
-# Only the selected one is inherited, so both can live in this tree.
+# One product serves LineageOS 18.1 and crDroid 11 alike: both ship the same
+# vendor/lineage tree, and crDroid needs the lineage_* prefix in the lunch
+# target to derive its build name and version string. The ROM itself comes from
+# whichever vendor/lineage the manifest checked out, not from here.
 PRODUCT_MAKEFILES := \
-    $(LOCAL_DIR)/lineage_Z01KD_1.mk \
-    $(LOCAL_DIR)/arrow_Z01KD_1.mk
+    $(LOCAL_DIR)/lineage_Z01KD_1.mk
 
 COMMON_LUNCH_CHOICES := \
     lineage_Z01KD_1-userdebug \
-    lineage_Z01KD_1-eng \
-    arrow_Z01KD_1-userdebug \
-    arrow_Z01KD_1-eng
+    lineage_Z01KD_1-eng
