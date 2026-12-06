@@ -7,6 +7,11 @@
 # any app listens to sensors. The sensors themselves work fine.
 on init
     setprop log.tag.qti_sensors_hal S
+    # Silence vibrator HAL debug prints (J66 modifyit/vibra_level at error
+    # level on every buzz; ret=0 means they succeed). Vibration itself is
+    # unaffected; the framework's separate "Failed to perform effect"
+    # warning for unsupported prebaked effects stays visible.
+    setprop log.tag.android.hardware.vibrator@1.0-service S
 
 # LZ4 zram: materially faster compress/decompress than LZO on Kryo 260,
 # so less CPU is burned under memory pressure. Must be selected before
