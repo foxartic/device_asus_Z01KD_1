@@ -290,11 +290,14 @@ PRODUCT_PACKAGES += \
     libavservices_minijail_vendor \
     libminijail
 
-# dpmserviceapp and qcrilmsgtunnel use the Qualcomm DPM/izat classes directly, with
-# no <uses-library>, so those jars have to be on the boot classpath or the
-# persistent .dataservices process crash-loops on NoClassDefFoundError. They are
-# Soong java_import in vendor/asus/Z01KD_1/Android.bp because java.mk rejects a
-# PRODUCT_BOOT_JARS entry defined by an Android.mk.
+# qcrilmsgtunnel uses the Qualcomm DPM/izat classes directly, with no
+# <uses-library>, so those jars have to be on the boot classpath or it dies on
+# NoClassDefFoundError. dpmserviceapp needed them too, but its ASUS build calls
+# IDeviceIdleController.getIdleStateDetailed(), an ASUS framework extension that
+# LineageOS 18.1 does not implement, so the persistent .dataservices process
+# crash-looped forever; the APK is no longer installed (see Android.mk in the
+# vendor tree). The jars are dex_import modules in vendor/asus/Z01KD_1/Android.bp
+# because java.mk rejects a PRODUCT_BOOT_JARS entry defined by an Android.mk.
 PRODUCT_BOOT_JARS += \
     com.qti.dpmframework \
     com.qti.location.sdk \

@@ -171,7 +171,7 @@ and was fixed at some point", not as "working today".
 | Audio | audio shims, XML audio policy, mixer paths per SKU | no |
 | Sensors | SSC HAL preload fix (`libutilscallstack`) | no |
 | GPS | xtra-daemon disabled (Scudo crash loop), GNSS 1.0 | no |
-| RIL / telephony | QTI blobs, DPM, boot jars; permissive required | no |
+| RIL / telephony | QTI blobs, boot jars, native `dpmd`; `dpmserviceapp` removed (calls an ASUS-only framework method); permissive required | no |
 | Fingerprint (Goodix) | `gxFpDaemon` domain, `goodixfp.b0*` firmware | no |
 | Vibrator | HAL version fix | no |
 | USB | `mtp,adb` default composition | no |
