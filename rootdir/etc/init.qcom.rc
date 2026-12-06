@@ -26,6 +26,7 @@
 #
 
 import /vendor/etc/init/hw/init.asus.usb.rc
+import /vendor/etc/init/hw/init.asus.perf.rc
 #import /vendor/etc/init/hw/init.target.rc
 import /init.target.rc
 import /vendor/etc/init/hw/init.qcom.factory.rc
