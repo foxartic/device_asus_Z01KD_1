@@ -161,12 +161,14 @@ PRODUCT_PACKAGES += \
     vendor_rfs_tree \
     root_mount_dirs \
 
-# USB: this package installs both the HAL service and its VINTF fragment
-# (/vendor/etc/vintf/manifest/android.hardware.usb@1.0-service.xml). Do not
-# also declare android.hardware.usb in manifest.xml: the duplicate makes
-# libvintf reject the entire device manifest.
-PRODUCT_PACKAGES += \
-    android.hardware.usb@1.0-service
+# USB: deliberately no android.hardware.usb HAL service. The @1.0 AOSP
+# service cannot link android.hardware.usb@1.0.so in this non-Treble layout
+# (the lib only ships inside the VNDK APEX, which the vendor namespace does
+# not search), so init restart-looped it every ~5 s and flooded logcat with
+# linker errors. It could not drive functions anyway: setCurrentFunctions
+# needs the @1.1+ gadget HAL. UsbDeviceManager therefore uses
+# UsbHandlerLegacy, and init.asus.usb.rc drives configfs through
+# sys.usb.config (see the persist.sys.usb.config override below).
 
 # Audio: legacy policy manager config + speaker amp/route libs from stock
 PRODUCT_COPY_FILES += \
@@ -649,6 +651,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
 # to UsbHandlerLegacy, which drives configfs through sys.usb.config. The blocks in
 # init.asus.usb.rc only match the "mtp,adb" / "ptp,adb" compositions, so order
 # matters: "adb,mtp" matches nothing and leaves the device unenumerated.
+# On Android 11 the legacy handler seeds its screen-unlocked default functions
+# only from its SharedPreferences; the frameworks/base fallback (fresh install
+# only) reads this persist property, so MTP+ADB is the out-of-box default and a
+# user choice in USB preferences still wins afterwards.
 PRODUCT_PROPERTY_OVERRIDES += persist.sys.usb.config=mtp,adb
 PRODUCT_PROPERTY_OVERRIDES += ro.adb.secure=0
 
