@@ -129,20 +129,24 @@ This is a non-Treble port: `TARGET_COPY_OUT_VENDOR := system/vendor`, and
 `/vendor` is a separate stock partition that recovery mounts from
 `by-name/vendor`. `PRODUCT_FULL_TREBLE_OVERRIDE := false`.
 
-From the stock partition table, as recorded in `BoardConfig.mk`:
+From the running device (`/proc/partitions` and `/dev/block/by-name`), as
+recorded in `BoardConfig.mk`:
 
 | Partition | Size |
 |---|---|
-| boot | 64 MiB |
-| recovery | 64 MiB |
-| system | 3 GiB |
+| boot | 32 MiB (33554432 bytes) |
+| recovery | 32 MiB (33554432 bytes) |
+| system | 4.5 GiB (4831838208 bytes) |
 | cache | 128 MiB |
 | persist | 32 MiB |
-| userdata | 58846064640 bytes |
+| userdata | 56465128448 bytes (~52.6 GiB) |
 
 `fstab.qcom` mounts `system`, `vendor`, `userdata`, `cache`, `boot`, `recovery`
 and `misc` from `by-name/*`, plus sdcard and USB OTG. `userdata` and `cache`
-support both ext4 and f2fs; encryption is `encryptable=footer`.
+are ext4 only: the ze554kl defconfigs do not enable `CONFIG_F2FS_FS` (the built
+kernel contains `# CONFIG_F2FS_FS is not set`), so an f2fs `/data` cannot be
+mounted and the ROM stays on the boot animation. Encryption is
+`encryptable=footer`.
 
 Flash the OTA zip from recovery (clean flash when coming from stock), or
 `fastboot flash boot boot.img` / `fastboot flash recovery recovery.img` for the
