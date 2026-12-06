@@ -351,7 +351,10 @@ service btwifimac /system/vendor/bin/sh /system/vendor/bin/btwifimac.sh
 # ASUS_BSP--- Yunchung "add for bluetooth btwifimac service"
 
 #ASUS_BSP +++ srhuang "sensors init"
- service sensors_init /system/bin/sh /system/etc/sensors_init.sh
+# /vendor/bin/sh (vendor_shell_exec) so init transitions to qti_init_shell;
+# /system/bin/sh kept the service in the init/shell domain and every helper
+# it execs (gsensor_K_restore) was an execute_no_trans denial.
+ service sensors_init /vendor/bin/sh /system/etc/sensors_init.sh
     class core
     user root
     oneshot

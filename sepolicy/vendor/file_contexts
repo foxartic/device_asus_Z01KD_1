@@ -1,17 +1,35 @@
-# AOSP only labels the stock android.hardware.{bluetooth,nfc,wifi}@1.x-service
-# names; the ASUS blobs use other file names, fall back to vendor_file and init
-# never leaves its own domain for them.
-/(vendor|system/vendor)/bin/hw/android\.hardware\.bluetooth@1\.0-service-qti u:object_r:hal_bluetooth_default_exec:s0
+# AOSP only labels the stock android.hardware.nfc@1.x-service names; the ASUS
+# blob uses another file name, falls back to vendor_file and init never leaves
+# its own domain for it. (bluetooth@1.0-service-qti needs no line here: the
+# legacy-um policy labels it hal_bluetooth_qti_exec, its CAF domain.)
 /(vendor|system/vendor)/bin/hw/vendor\.nxp\.hardware\.nfc@1\.0-service      u:object_r:hal_nfc_default_exec:s0
 /(vendor|system/vendor)/bin/gxFpDaemon                                      u:object_r:gx_fpd_exec:s0
 
-# The Adreno kgsl node ships with the generic 'device' label, so every app and
-# HAL that opens /dev/kgsl-3d0 trips an avc denial (and floods the audit log in
-# permissive mode). Label it gpu_device, which is what AOSP's gpu HALs expect.
+# The audio HAL that actually runs is the livepatch legacy binary
+# (device.mk copies it to vendor/bin/legacy/ and its rc starts it); AOSP's
+# hal_audio_default_exec pattern only covers bin/hw/, so it stayed in the
+# init domain. Label it the same exec type so init transitions it.
+# dpmd is likewise a system_file binary (/system/bin/dpmd, built from the
+# vendor blob); vendor_dpmd_exec is its exec type in legacy-um (qva), so
+# label the path explicitly instead of the generic system_file.
+# /dev/i2c-7 is the SmartAMP codec bus the audio HAL ioctls directly.
+/(vendor|system/vendor)/bin/legacy/android\.hardware\.audio@2\.0-service   u:object_r:hal_audio_default_exec:s0
+/system/bin/dpmd                                                            u:object_r:vendor_dpmd_exec:s0
+/dev/i2c-7                                                                  u:object_r:i2c_device:s0
+
+# The Adreno kgsl nodes ship with the generic 'device' label, so every app and
+# HAL that opens them trips an avc denial (and floods the audit log in
+# permissive mode). Label them gpu_device, which is what AOSP's gpu HALs
+# expect. (/dev/kgsl-3d0 itself is already gpu_device in legacy-um.)
 /dev/kgsl               u:object_r:gpu_device:s0
 /dev/kgsl-2d0           u:object_r:gpu_device:s0
 /dev/kgsl-2d1           u:object_r:gpu_device:s0
-/dev/kgsl-3d0           u:object_r:gpu_device:s0
+
+# Goodix fingerprint node: labelled generic 'device' it cannot be opened by
+# gx_fpd at all under enforcing (neverallow domain device:chr_file
+# {open read write}); give it its own type, used only by gx_fpd.
+# /dev/qseecom is tee_device and /dev/diag is diag_device in legacy-um.
+/dev/goodix_fp          u:object_r:gx_fp_device:s0
 
 # AOSP labels only the exact android.hardware.boot@1.x-service file names, so the
 # dt-local bootctl needs its own: as vendor_file init execs it without
@@ -19,13 +37,22 @@
 # leaves vold blocked in needsCheckpoint().
 /(vendor|system/vendor)/bin/hw/android\.hardware\.boot@1\.0-service-z01kd u:object_r:hal_bootctl_default_exec:s0
 
-# e2fsdroid needs a label for every path in the image, including the six ASUS
+# e2fsdroid needs a label for every path in the image, including the ASUS
 # firmware mountpoints baked at the root; AOSP labels its own root mountpoints
 # rootfs and the mount hides the label at boot. Without these the build dies on
-# "No such file or directory searching for label /asusfw".
+# "No such file or directory searching for label /asusfw". (/dsp is already
+# labelled adsprpcd_file by legacy-um, which is more specific than rootfs.)
 /asusfw(/.*)?      u:object_r:rootfs:s0
 /bt_firmware(/.*)? u:object_r:rootfs:s0
-/dsp(/.*)?         u:object_r:rootfs:s0
 /factory(/.*)?     u:object_r:rootfs:s0
 /firmware(/.*)?    u:object_r:rootfs:s0
 /persist(/.*)?     u:object_r:rootfs:s0
+
+# legacy-um labels these under /mnt/vendor/persist/ (Treble mountpoint); this
+# device mounts persist at /persist, so the rootfs catch-all above won and
+# hal_sensors_default/rfs_access were denied on their own files. The more
+# specific patterns below restore the intended types.
+# (Patterns must be unique in this file: keep them after /persist(/.*)?,
+# specificity, not order, decides at load time.)
+/persist/sensors(/.*)? u:object_r:sensors_persist_file:s0
+/persist/rfs(/.*)?     u:object_r:persist_rfs_file:s0

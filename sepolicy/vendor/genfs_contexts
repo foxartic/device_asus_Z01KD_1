@@ -1,0 +1,10 @@
+# Z01KD_1 spmi LED sysfs nodes not covered (or too narrowly covered) by the
+# legacy-um sdm660 genfs_contexts, which label only leds/red|green|blue under
+# leds@d000 as sysfs_graphics. The light HAL also drives
+# leds/@d000/leds/button-backlight fell back to the generic sysfs label
+# (denied {open read write}; @d300/leds is already sysfs_leds in legacy-um).
+# Label the whole @d000 LED tree sysfs_leds; the longer legacy red/green/blue
+# prefixes
+# still win for those subtrees, and the light HAL has sysfs_graphics allows
+# for them via legacy-um hal_light_default.te.
+genfscon sysfs /devices/soc/800f000.qcom,spmi/spmi-0/spmi0-03/800f000.qcom,spmi:qcom,pm660l@3:qcom,leds@d000/leds u:object_r:sysfs_leds:s0

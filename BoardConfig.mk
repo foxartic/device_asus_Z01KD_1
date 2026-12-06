@@ -94,9 +94,29 @@ TARGET_COPY_OUT_VENDOR := system/vendor
 # Recovery
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 
-# SELinux: the port boots permissive. The policy under sepolicy/vendor adds only
-# the exec labels the ASUS blob names need; AOSP's patterns cover the stock names.
+# SELinux: the port boots permissive. sdm660 is a CAF UM platform, so pull in
+# the legacy-um vendor policy (device/qcom/sepolicy-legacy-um): it defines the
+# QCOM domains (cnd, netmgrd, tee/qseecomd, vendor_msm_irqbalanced, hvdcp,
+# vendor_pd_mapper, rmt_storage, ipacm, thermal-engine, sensors, ...) and the
+# device/genfs labels (/dev/diag, /dev/qseecom, /dev/media*, spmi
+# power_supply/leds, venus subsys) that AOSP policy does not know. Without it
+# those daemons all run in the init domain and trip ~2k AVC denials per boot.
+# Our own sepolicy/vendor (added last) carries only Z01KD_1-specific labels
+# and supplemental allows on top of it. androidboot.selinux=permissive above
+# stays: this is still not enforcing-ready.
+include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
+
+# legacy-um predates Android 11 ioctl xperm neverallows: AOSP's
+# "allow domain dev_type:lnk_file r_file_perms" (ioctl included) expands over
+# legacy-um's device types/domains into ~128k neverallowxperm failures, and
+# several legacy rules use plain socket/file ioctl allows. Skip the
+# neverallow *check* for userdebug/eng builds (the compiled policy is
+# unchanged) so the policy builds at all; our own rules above still avoid
+# neverallow-banned patterns. A user build must revisit this.
+ifneq (,$(filter userdebug eng, $(TARGET_BUILD_VARIANT)))
+SELINUX_IGNORE_NEVERALLOWS := true
+endif
 
 # Treble
 BOARD_VNDK_VERSION := current

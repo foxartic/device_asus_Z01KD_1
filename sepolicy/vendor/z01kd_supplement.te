@@ -1,0 +1,94 @@
+# Supplemental allows for Z01KD_1 paths/domains that neither AOSP nor the
+# legacy-um QCOM policy cover (audit 2026-12-06, still permissive boot).
+# Every rule here is an observed denial group; generic device/block_device
+# and *->init:binder rules are deliberately absent: AOSP neverallows them,
+# so those groups must be (and mostly are) fixed by labels/domains instead.
+
+# --- fingerprint HAL <-> gxFpDaemon data dir (/data/system/users/0/fpdata) ---
+allow hal_fingerprint_default fingerprintd_data_file:dir r_dir_perms;
+allow hal_fingerprint_default fingerprintd_data_file:file r_file_perms;
+vndbinder_use(hal_fingerprint_default);
+
+# --- camera HAL: diag, media node, OIS proc node, calibration/db files ---
+diag_use(hal_camera_default);
+allow hal_camera_default video_device:chr_file rw_file_perms;
+allow hal_camera_default proc:file r_file_perms;
+allow hal_camera_default vendor_file:file lock;
+allow hal_camera_default rootfs:file r_file_perms;
+allow hal_camera_default rootfs:file lock;
+allow hal_camera_default socket_device:dir w_dir_perms;
+allow hal_camera_default socket_device:sock_file create_file_perms;
+
+# --- sensors HAL: SSC socketpair ioctl + ASUS /proc/lcd_id ---
+allow hal_sensors_default self:socket ioctl;
+allow hal_sensors_default proc:file r_file_perms;
+
+# --- composer/power HALs reading the generic (un-genfs_labelled) sysfs tree ---
+allow hal_graphics_composer_default sysfs:file rw_file_perms;
+allow hal_power_default sysfs:file r_file_perms;
+
+# --- init itself: perf-tuning writes, fw version reads, wakelock, scripts ---
+allow init proc:file { read write append open getattr };
+allow init sysfs_devices_system_cpu:file { read write open getattr };
+allow init sysfs:dir { read open search };
+allow init sysfs_wake_lock:file { read write open append getattr };
+allow init vfat:file { read open getattr };
+allow init vfat:dir { read open search };
+allow ueventd vfat:file { read open getattr };
+allow ueventd vfat:dir { read open search };
+allow init device:chr_file getattr;
+allow init diag_device:chr_file { read write open ioctl getattr };
+allow init self:capability2 block_suspend;
+allow init self:netlink_tcpdiag_socket { create bind setopt getopt };
+allow init self:netlink_xfrm_socket { create bind };
+allow init self:rawip_socket { create getopt setopt };
+allow init self:udp_socket ioctl;
+allow init socket_device:sock_file { create setattr write };
+allow init socket_device:dir { write add_name };
+
+# /dev/i2c-7 (SmartAMP codec bus): no i2c_device type exists in AOSP or
+# legacy-um policy, so define one (file_contexts labels the node with it).
+type i2c_device, dev_type, mlstrustedobject;
+allow hal_audio_default i2c_device:chr_file rw_file_perms;
+
+# Vendor init scripts (e.g. gsensor_K_restore via /vendor/bin/sh) run in the
+# qti_init_shell domain once legacy-um is included; they talk to /dev/diag.
+allow qti_init_shell diag_device:chr_file { read write open ioctl getattr };
+allow qti_init_shell device:chr_file getattr;
+allow qti_init_shell self:socket { create read write ioctl getattr };
+allow qti_init_shell self:capability dac_override;
+allow qti_init_shell vendor_file:file execute_no_trans;
+allow qti_init_shell system_file:file { read open getattr };
+
+# --- second audit pass (2026-12-06, after legacy-um inclusion) ---
+# init exec-builtin plumbing: scripts transitioned to qti_init_shell write
+# stdout into the pipe init created for them.
+allow qti_init_shell init:fifo_file { write getattr };
+allow qti_init_shell init:fd use;
+allow qti_init_shell sysfs:file { write open getattr };
+allow qti_init_shell vendor_radio_data_file:dir { search open read getattr write };
+allow qti_init_shell vendor_radio_data_file:file { read write open append getattr };
+
+# init-domain leftovers (sar_setting et al. still run as init) use sockets.
+allow init self:socket { create read write ioctl getattr bind connect };
+
+# ASUS evtlog proc node, read/appended by gnss HAL and rild.
+allow hal_gnss_qti proc:file { read write append open getattr };
+allow rild proc:file { read write append open getattr };
+
+# Audio HAL reads the country code from /factory (rootfs-labelled mountpoint).
+allow hal_audio_default rootfs:file r_file_perms;
+
+# tftp_server (rfs_access domain) reads FW blobs from the vfat /firmware mount.
+allow rfs_access vfat:file { read open getattr };
+allow rfs_access vfat:dir { search open read getattr };
+
+# qseecomd (tee) opens /persist/data at startup.
+allow tee rootfs:dir { search open read getattr };
+
+# init.qcom.early_boot and friends exec toybox_vendor directly from init;
+# route it through qti_init_shell like vendor_shell_exec scripts instead of
+# execute_no_trans in the init domain.
+domain_auto_trans(init, vendor_toolbox_exec, qti_init_shell);
+domain_auto_trans(vendor_init, vendor_toolbox_exec, qti_init_shell);
+domain_auto_trans(vendor_init, vendor_shell_exec, qti_init_shell);
