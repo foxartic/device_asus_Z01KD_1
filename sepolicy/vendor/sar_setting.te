@@ -10,6 +10,7 @@ init_daemon_domain(sar_setting)
 
 qmux_socket(sar_setting);
 allow sar_setting self:socket create_socket_perms_no_ioctl;
+allow sar_setting self:socket ioctl;
 allowxperm sar_setting self:socket ioctl msm_sock_ipc_ioctls;
 get_prop(sar_setting, default_prop);
 set_prop(sar_setting, vendor_asus_sar_prop);

@@ -349,7 +349,8 @@ service btwifimac /system/vendor/bin/sh /system/vendor/bin/btwifimac.sh
     user root
     group root
     oneshot
-    seclabel u:r:init:s0
+    # No seclabel: /vendor/bin/sh transitions to qti_init_shell (like
+    # sensors_init above); forcing init made its btnvtool exec a denial.
 # ASUS_BSP--- Yunchung "add for bluetooth btwifimac service"
 
 #ASUS_BSP +++ srhuang "sensors init"

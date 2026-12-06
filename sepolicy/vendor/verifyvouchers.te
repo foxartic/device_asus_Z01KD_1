@@ -1,0 +1,13 @@
+# verifyvouchers: ASUS factory tool run at sys.boot_completed. It reads
+# /factory/Voucher_enc.bin and publishes atd.voucher.exist / atd.voucher.intact
+# properties. It previously ran in the init domain (vendor_file binary, no
+# transition), so every start was an execute_no_trans denial.
+type verifyvouchers, domain;
+type verifyvouchers_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(verifyvouchers)
+
+allow verifyvouchers rootfs:dir { search read open getattr };
+allow verifyvouchers rootfs:file { read open getattr };
+set_prop(verifyvouchers, default_prop);
+get_prop(verifyvouchers, default_prop);

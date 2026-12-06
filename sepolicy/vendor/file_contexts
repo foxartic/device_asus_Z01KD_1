@@ -33,6 +33,19 @@
 /(vendor|system/vendor)/bin/sp                                             u:object_r:sp_exec:s0
 /(vendor|system/vendor)/bin/sar_setting                                    u:object_r:sar_setting_exec:s0
 /(vendor|system/vendor)/bin/init\.qcom\.crashdata\.sh                       u:object_r:qti_init_shell_exec:s0
+/(vendor|system/vendor)/bin/VerifyVouchers                                 u:object_r:verifyvouchers_exec:s0
+
+# modem_country (modem-check service, runs as bluetooth user) talks to the
+# modem over /dev/smd7 - the same DUN channel the vendor_dun-server domain
+# exists for. Its exec type is plat-private (qva/private), but vendor
+# file_contexts may reference plat-private exec types (cf. vendor_dpmd_exec
+# above); the transition and the vendor_smd7_device allow live in plat
+# policy. Labelling it vendor_file kept it in init with every start denied.
+# /data/time has no label pattern anywhere (legacy-um expects the Treble
+# /data/vendor/time path types); label it vendor_time_data_file here.
+# Pre-existing inodes keep system_data_file - see supplement fallback allow.
+/(vendor|system/vendor)/bin/modem_country                                  u:object_r:vendor_dun-server_exec:s0
+/data/time(/.*)?                                                          u:object_r:vendor_time_data_file:s0
 /data/connectivity(/.*)?                                                  u:object_r:cnd_data_file:s0
 
 # The Adreno kgsl nodes ship with the generic 'device' label, so every app and

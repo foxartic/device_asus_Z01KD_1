@@ -8,3 +8,8 @@
 # still win for those subtrees, and the light HAL has sysfs_graphics allows
 # for them via legacy-um hal_light_default.te.
 genfscon sysfs /devices/soc/800f000.qcom,spmi/spmi-0/spmi0-03/800f000.qcom,spmi:qcom,pm660l@3:qcom,leds@d000/leds u:object_r:sysfs_leds:s0
+
+# rmt_storage debugfs node (/sys/kernel/debug/rmt_storage/rmts): generic
+# debugfs type cannot be opened by vendor domains (neverallow debugfs rw
+# for non-init/vendor_init/dumpstate); give it its own type (supplement).
+genfscon debugfs /rmt_storage/rmts u:object_r:rmt_storage_debugfs:s0

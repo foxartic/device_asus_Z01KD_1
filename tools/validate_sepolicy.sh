@@ -33,7 +33,7 @@ for n, line in enumerate(open(fc), 1):
         bad.append(f'file_contexts:{n}: needs a path and a context')
         continue
     path, ctx = parts[0], parts[1]
-    if not re.fullmatch(r'u:object_r:[a-z0-9_]+:s0', ctx):
+    if not re.fullmatch(r'u:object_r:[a-z0-9_-]+:s0', ctx):
         bad.append(f'file_contexts:{n}: unexpected context {ctx}')
     try:
         re.compile(path)

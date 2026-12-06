@@ -125,11 +125,13 @@ allow hal_bluetooth_qti rootfs:file r_file_perms;
 allow hal_bluetooth_qti vfat:file { read open getattr };
 allow hal_bluetooth_qti vfat:dir { search open read getattr };
 
-# modem_country helper still runs in init and talks to /dev/smd7, but
-# vendor_smd7_device is a plat-private type (qva/private) invisible to
-# vendor policy - referencing it fails the vendor cil build. Left as a
-# known denial for a later phase (needs a plat-public type or own domain
-# with a plat-side label).
+# modem_country runs in the vendor_dun-server domain via its exec label
+# (file_contexts): plat policy already allows that domain
+# vendor_smd7_device rw (qva/private dun-server.te), which vendor policy
+# cannot reference directly (plat-private type). It only also needs to
+# read the ro.* props it queries (/dev/gdun0 does not exist on this
+# device; smd7 is its working path).
+get_prop(vendor_dun-server, default_prop);
 
 # vold writes mmc host sysfs; toolbox (mount helper) writes /cache/mounts.txt.
 allow vold sysfs_mmc_host:file { write open getattr };
@@ -144,3 +146,71 @@ allow sensors self:capability dac_override;
 # pd-mapper (vendor_pd_mapper) reads modem FW json from the vfat mount.
 allow vendor_pd_mapper vfat:file { read open getattr };
 allow vendor_pd_mapper vfat:dir { search open read getattr };
+allow vendor_pd_mapper vendor_file:dir { search read open getattr };
+allow vendor_pd_mapper vendor_file:file { read open getattr };
+
+# --- phase 3 (2026-12-06, audit8 functional tail) ---
+# time_daemon: /data/time labelled vendor_time_data_file above, but the
+# existing ats_15 inode predates the label (system_data_file) - keep both.
+allow time_daemon system_data_file:dir { search open read getattr };
+allow time_daemon system_data_file:file { read open getattr };
+
+# thermal-engine logs to the ASUS evtlog proc node, like gnss/rild.
+allow thermal-engine proc:file { read write append open getattr };
+
+# vendor_init runs vendor rc commands (mkdir/chown/write under /data/misc,
+# wifi hostapd dir, wlan module load) in the vendor_init domain.
+allow vendor_init system_data_file:dir { search open read getattr write add_name remove_name };
+allow vendor_init system_data_file:file { read write open getattr setattr create unlink };
+allow vendor_init system_data_file:lnk_file { create unlink read getattr open };
+allow vendor_init rootfs:dir { search read open getattr setattr };
+allow vendor_init wifi_data_file:dir { search read open getattr };
+allow vendor_init system_lib_file:system module_load;
+
+# init builtin writes to boot_adsp/boot_slpi sysfs nodes (plain write in
+# legacy init.te lacks open), plus generic sysfs setattr from rc commands.
+allow init sysfs_boot_adsp:file { open read getattr write setattr };
+allow init sysfs_slpi:file { open read getattr write setattr };
+allow init sysfs:file setattr;
+allow init sysfs_ea:file setattr;
+allow init sysfs_bond0:file setattr;
+allow init sysfs_sensors:lnk_file { read getattr };
+
+# qti_init_shell reads back init exec-builtin pipe output (cut/verinfo).
+allow qti_init_shell init:fifo_file read;
+
+# rmt_storage debugfs node, own type via genfscon (see genfs_contexts).
+type rmt_storage_debugfs, fs_type, debugfs_type;
+allow rmt_storage rmt_storage_debugfs:file { read write open getattr };
+allow rmt_storage rmt_storage_debugfs:dir { search read open getattr };
+
+# Peripheral manager needs net_raw for its QMI sockets.
+allow vendor_per_mgr self:capability net_raw;
+
+# rfs_access creates/sets attrs on /persist/hlos_rfs (rootfs-labelled).
+allow rfs_access rootfs:dir { search read open getattr setattr };
+
+# btwifimac.sh (now qti_init_shell, seclabel removed) shells out to
+# btnvtool for the BT MAC; btnvtool has no transition of its own, so it
+# runs in the caller's domain like other init shell helpers.
+allow qti_init_shell btnvtool_exec:file { execute execute_no_trans read open getattr map };
+allow qti_init_shell bt_device:chr_file rw_file_perms;
+allow qti_init_shell smd_device:chr_file rw_file_perms;
+
+# --- phase 3.1 tail (audit9, all <=3x) ---
+allow hal_fingerprint_default fingerprintd_data_file:dir { write add_name };
+# vendor_wigig_core_prop is plat-private (invisible to vendor policy, same
+# class as vendor_smd7_device) - wcnss_service's wigig prop read stays a
+# known 2x denial; WiGig hardware is absent on this device.
+allow wcnss_service wifi_data_file:dir { search read open getattr };
+allow wcnss_service wifi_data_file:file { read write append open getattr };
+allow adsprpcd vendor_file:dir { search read open getattr };
+allow qvop-daemon system_data_file:dir { search read open getattr write add_name create };
+allow qvop-daemon system_data_file:file { write append open getattr create setattr };
+allow vendor_dpmd self:capability dac_override;
+get_prop(mediacodec, vendor_audio_prop);
+get_prop(mediacodec, vendor_sys_video_prop);
+allow rild vendor_file:file ioctl;
+get_prop(system_server, userspace_reboot_exported_prop);
+get_prop(bootanim, userspace_reboot_exported_prop);
+get_prop(system_server, userspace_reboot_config_prop);

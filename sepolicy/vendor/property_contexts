@@ -38,3 +38,11 @@ audio.asus.rcv_amp_cal           u:object_r:vendor_audio_asus_prop:s0 exact
 camera.app.asuscamera            u:object_r:vendor_camera_log_prop:s0 exact
 sys.usb.rps_mask                 u:object_r:vendor_usb_rndis_prop:s0 exact
 ro.btmac                         u:object_r:vendor_bt_driver_prop:s0 exact
+ro.wifimac                       u:object_r:vendor_wifi_driver_prop:s0 exact
+sys.post_boot.parsed             u:object_r:vendor_post_boot_prop:s0 exact
+asus.storage.primary.status      u:object_r:vendor_asus_storage_prop:s0 exact
+camera.beautylive.support_torch  u:object_r:vendor_camera_log_prop:s0 exact
+goodix.version.fw                u:object_r:vendor_goodix_fp_prop:s0 exact
+goodix.version.hal               u:object_r:vendor_goodix_fp_prop:s0 exact
+persist.asus.pvcabc              u:object_r:vendor_camera_log_prop:s0 exact
+asus.storage.primary.size        u:object_r:vendor_asus_storage_prop:s0 exact

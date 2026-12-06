@@ -18,6 +18,8 @@ type vendor_usb_rndis_prop, property_type;
 type vendor_audio_asus_prop, property_type;
 type vendor_gpu_freqs_prop, property_type;
 type vendor_asus_sar_prop, property_type;
+type vendor_post_boot_prop, property_type;
+type vendor_asus_storage_prop, property_type;
 # vendor_alarm_boot_prop is already defined by legacy-um (ro.boot.alarmboot);
 # property_contexts adds ro.alarm_boot to the same type.
 type vendor_crash_cnt_prop, property_type;
@@ -61,7 +63,7 @@ get_prop({ system_server init shell }, vendor_usb_rndis_prop);
 
 set_prop(qti_init_shell, vendor_alarm_boot_prop);
 set_prop(init, vendor_alarm_boot_prop);
-get_prop({ system_server hal_health_default healthd init shell }, vendor_alarm_boot_prop);
+get_prop({ system_server hal_health_default healthd time_daemon init shell }, vendor_alarm_boot_prop);
 
 set_prop(qti_init_shell, vendor_crash_cnt_prop);
 set_prop(init, vendor_crash_cnt_prop);
@@ -83,3 +85,8 @@ set_prop(qti_init_shell, vendor_gpu_freqs_prop);
 set_prop(init, vendor_gpu_freqs_prop);
 get_prop({ system_server hal_power_default surfaceflinger hal_graphics_composer_default init shell }, vendor_gpu_freqs_prop);
 get_prop({ sar_setting rild system_server init shell }, vendor_asus_sar_prop);
+set_prop(qti_init_shell, vendor_post_boot_prop);
+set_prop(init, vendor_post_boot_prop);
+get_prop({ qti_init_shell system_server hal_perf_default init shell }, vendor_post_boot_prop);
+set_prop(qti_init_shell, vendor_asus_storage_prop);
+get_prop({ system_server init shell }, vendor_asus_storage_prop);
