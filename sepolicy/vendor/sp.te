@@ -1,0 +1,21 @@
+# sp (asus_sp service): ASUS factory tool run at firmware_mounts_complete
+# alongside ssn. It reads /factory/{CUSTOMER,COUNTRY,SIMCODE},
+# /asusfw/asusfw_version, cpuinfo_max_freq and /proc/meminfo, then publishes
+# ro.config.CID / ro.cpufreq / ro.memsize / ro.boot.id.* style properties.
+# It previously ran in the init domain (vendor_file binary, no transition),
+# so every start was an execute_no_trans denial.
+type sp, domain;
+type sp_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(sp)
+
+allow sp rootfs:dir { search read open getattr };
+allow sp rootfs:file { read open getattr };
+allow sp sysfs_devices_system_cpu:file { read open getattr };
+allow sp proc_meminfo:file { read open getattr };
+set_prop(sp, default_prop);
+get_prop(sp, default_prop);
+set_prop(sp, config_prop);
+get_prop(sp, config_prop);
+set_prop(sp, exported_default_prop);
+get_prop(sp, exported_default_prop);

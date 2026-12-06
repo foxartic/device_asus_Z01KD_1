@@ -17,6 +17,24 @@
 /system/bin/dpmd                                                            u:object_r:vendor_dpmd_exec:s0
 /dev/i2c-7                                                                  u:object_r:i2c_device:s0
 
+# Widevine DRM service binary: AOSP's hal_drm_default_exec pattern does not
+# match the .widevine suffix, so it ran in init (hwservicemanager binder
+# denials). legacy-um defines the hal_drm_widevine domain for it.
+# ssn factory tool gets its own domain (ssn.te); label its binary so init
+# transitions instead of the explicit init seclabel it had.
+# Camera RGB/ALS sensor node used by the camera HAL (generic 'device' label
+# cannot be opened under enforcing); type defined in z01kd_supplement.te.
+# cnd keeps its connectivity DB under /data/connectivity on this device
+# (legacy-um labels the Treble path /data/vendor/connectivity cnd_data_file).
+/(vendor|system/vendor)/bin/hw/android\.hardware\.drm@1\.0-service\.widevine u:object_r:hal_drm_widevine_exec:s0
+/(vendor|system/vendor)/bin/ssn                                            u:object_r:ssn_exec:s0
+/dev/asusRgbSensor                                                         u:object_r:asus_rgb_sensor_device:s0
+/dev/asusFRGBSensor                                                        u:object_r:asus_rgb_sensor_device:s0
+/(vendor|system/vendor)/bin/sp                                             u:object_r:sp_exec:s0
+/(vendor|system/vendor)/bin/sar_setting                                    u:object_r:sar_setting_exec:s0
+/(vendor|system/vendor)/bin/init\.qcom\.crashdata\.sh                       u:object_r:qti_init_shell_exec:s0
+/data/connectivity(/.*)?                                                  u:object_r:cnd_data_file:s0
+
 # The Adreno kgsl nodes ship with the generic 'device' label, so every app and
 # HAL that opens them trips an avc denial (and floods the audit log in
 # permissive mode). Label them gpu_device, which is what AOSP's gpu HALs

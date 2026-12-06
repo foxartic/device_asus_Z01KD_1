@@ -307,8 +307,10 @@ service asusgesture /vendor/bin/sh /system/vendor/bin/init.asus.gesture.sh
 # ASUS Ryder add for gesture mode switch ---
 
 # for ssn tool
+# No seclabel: binary is labelled ssn_exec, init transitions to the ssn
+# domain (ssn.te). Forcing init here made every start an execute_no_trans
+# denial and would fail outright under enforcing.
 service ssn /system/vendor/bin/ssn
-    seclabel u:r:init:s0
     disabled
     oneshot
 

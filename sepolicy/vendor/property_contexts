@@ -1,0 +1,40 @@
+# Z01KD_1 vendor properties that were previously set as default_prop /
+# system_prop by vendor daemons (denied under enforcing, neverallow-banned
+# to allow). Each gets a dedicated vendor prop type (props.te) with
+# set_prop for the setter and get_prop for known readers. Patterns are
+# exact matches so the generic plat prefixes (ro., persist., sys., debug.,
+# wifi.) still govern everything else. sys.usb.controller and
+# sys.usb.configfs already have exact plat entries and are NOT relabelled;
+# qti_init_shell gets set_prop on those plat types instead (props.te).
+goodix.fp.service.ready          u:object_r:vendor_goodix_fp_prop:s0 exact
+goodix.version.alg               u:object_r:vendor_goodix_fp_prop:s0 exact
+persist.np.asus.gps.engstate     u:object_r:vendor_asus_gps_prop:s0 exact
+persist.np.asus.agps.ntpinjecttime u:object_r:vendor_asus_gps_prop:s0 exact
+use.audio.eu.parameters          u:object_r:vendor_audio_eu_prop:s0 exact
+audio.asus.spk_amp_cal           u:object_r:vendor_audio_asus_prop:s0 exact
+sys.asus.accelerometer_on        u:object_r:vendor_asus_accel_prop:s0 exact
+bt.version.driver                u:object_r:vendor_bt_driver_prop:s0 exact
+persist.net.doxlat               u:object_r:vendor_net_doxlat_prop:s0 exact
+persist.camera.debug.logfile     u:object_r:vendor_camera_log_prop:s0 exact
+persist.camera.ois.module        u:object_r:vendor_camera_log_prop:s0 exact
+sys.nfc.nq.chipid                u:object_r:vendor_nfc_chipid_prop:s0 exact
+sys.nfc.nq.fwver                 u:object_r:vendor_nfc_chipid_prop:s0 exact
+sys.listeners.registered         u:object_r:vendor_tee_listeners_prop:s0 exact
+debug.gralloc.gfx_ubwc_disable   u:object_r:vendor_gralloc_debug_prop:s0 exact
+debug.gralloc.enable_fb_ubwc     u:object_r:vendor_gralloc_debug_prop:s0 exact
+wifi.version.driver              u:object_r:vendor_wifi_driver_prop:s0 exact
+sys.usb.rndis.func.name          u:object_r:vendor_usb_rndis_prop:s0 exact
+sys.usb.rmnet.func.name          u:object_r:vendor_usb_rndis_prop:s0 exact
+ro.alarm_boot                    u:object_r:vendor_alarm_boot_prop:s0 exact
+ro.gpu.available_frequencies     u:object_r:vendor_gpu_freqs_prop:s0 exact
+persist.vendor.crash.cnt         u:object_r:vendor_crash_cnt_prop:s0 exact
+sys.asus.sar.audio               u:object_r:vendor_asus_sar_prop:s0 exact
+sys.asus.sar.data                u:object_r:vendor_asus_sar_prop:s0 exact
+sys.asus.sar.lte0                u:object_r:vendor_asus_sar_prop:s0 exact
+sys.asus.sar.lte1                u:object_r:vendor_asus_sar_prop:s0 exact
+wlan.softap.driver.status        u:object_r:vendor_wifi_driver_prop:s0 exact
+goodix.version.serv              u:object_r:vendor_goodix_fp_prop:s0 exact
+audio.asus.rcv_amp_cal           u:object_r:vendor_audio_asus_prop:s0 exact
+camera.app.asuscamera            u:object_r:vendor_camera_log_prop:s0 exact
+sys.usb.rps_mask                 u:object_r:vendor_usb_rndis_prop:s0 exact
+ro.btmac                         u:object_r:vendor_bt_driver_prop:s0 exact

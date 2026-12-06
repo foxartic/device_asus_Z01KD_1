@@ -1,0 +1,85 @@
+# Dedicated vendor prop types for Z01KD_1 properties that vendor daemons
+# set (see property_contexts). Previously these fell into default_prop /
+# system_prop, which vendor domains may not set (neverallow) - every set
+# was an AVC denial and would silently fail under enforcing.
+
+type vendor_goodix_fp_prop, property_type;
+type vendor_asus_gps_prop, property_type;
+type vendor_audio_eu_prop, property_type;
+type vendor_asus_accel_prop, property_type;
+type vendor_bt_driver_prop, property_type;
+type vendor_net_doxlat_prop, property_type;
+type vendor_camera_log_prop, property_type;
+type vendor_nfc_chipid_prop, property_type;
+type vendor_tee_listeners_prop, property_type;
+type vendor_gralloc_debug_prop, property_type;
+type vendor_wifi_driver_prop, property_type;
+type vendor_usb_rndis_prop, property_type;
+type vendor_audio_asus_prop, property_type;
+type vendor_gpu_freqs_prop, property_type;
+type vendor_asus_sar_prop, property_type;
+# vendor_alarm_boot_prop is already defined by legacy-um (ro.boot.alarmboot);
+# property_contexts adds ro.alarm_boot to the same type.
+type vendor_crash_cnt_prop, property_type;
+
+set_prop(gx_fpd, vendor_goodix_fp_prop);
+get_prop({ gx_fpd fingerprintd hal_fingerprint_default system_server init shell }, vendor_goodix_fp_prop);
+
+set_prop(hal_gnss_qti, vendor_asus_gps_prop);
+get_prop({ hal_gnss_qti location system_server init shell }, vendor_asus_gps_prop);
+
+set_prop(hal_audio_default, vendor_audio_eu_prop);
+get_prop({ hal_audio_default audioserver mediaserver system_server init shell }, vendor_audio_eu_prop);
+
+set_prop(hal_sensors_default, vendor_asus_accel_prop);
+get_prop({ hal_sensors_default system_server init shell }, vendor_asus_accel_prop);
+
+set_prop(hal_bluetooth_qti, vendor_bt_driver_prop);
+get_prop({ hal_bluetooth_qti bluetooth system_server init shell dumpstate }, vendor_bt_driver_prop);
+
+set_prop(netmgrd, vendor_net_doxlat_prop);
+get_prop({ netmgrd cnd netd system_server init shell }, vendor_net_doxlat_prop);
+
+set_prop(hal_camera_default, vendor_camera_log_prop);
+get_prop({ hal_camera_default cameraserver system_server init shell }, vendor_camera_log_prop);
+
+set_prop(nqnfcinfo, vendor_nfc_chipid_prop);
+get_prop({ nqnfcinfo system_server init shell }, vendor_nfc_chipid_prop);
+
+set_prop(tee, vendor_tee_listeners_prop);
+get_prop({ tee hal_keymaster_default hal_gatekeeper_default system_server init shell }, vendor_tee_listeners_prop);
+
+set_prop(qti_init_shell, vendor_gralloc_debug_prop);
+get_prop({ hal_graphics_composer_default hal_graphics_allocator_default surfaceflinger init shell }, vendor_gralloc_debug_prop);
+
+set_prop(qti_init_shell, vendor_wifi_driver_prop);
+get_prop({ hal_wifi_supplicant_default hal_wifi_default system_server init shell }, vendor_wifi_driver_prop);
+
+set_prop(qti_init_shell, vendor_usb_rndis_prop);
+set_prop(init, vendor_usb_rndis_prop);
+get_prop({ system_server init shell }, vendor_usb_rndis_prop);
+
+set_prop(qti_init_shell, vendor_alarm_boot_prop);
+set_prop(init, vendor_alarm_boot_prop);
+get_prop({ system_server hal_health_default healthd init shell }, vendor_alarm_boot_prop);
+
+set_prop(qti_init_shell, vendor_crash_cnt_prop);
+set_prop(init, vendor_crash_cnt_prop);
+get_prop({ system_server dumpstate init shell }, vendor_crash_cnt_prop);
+
+# sys.usb.controller / sys.usb.configfs keep their plat exact types
+# (exported2_system_prop / exported_system_radio_prop); the USB shell
+# scripts that set them run in qti_init_shell, not init.
+set_prop(qti_init_shell, exported2_system_prop);
+set_prop(qti_init_shell, exported_system_radio_prop);
+
+# Second-pass sets observed after the relabelled primaries started succeeding.
+set_prop(ssn, exported3_radio_prop);
+set_prop(ssn, config_prop);
+set_prop(qti_init_shell, vendor_bt_driver_prop);
+set_prop(hal_audio_default, vendor_audio_asus_prop);
+get_prop({ hal_audio_default audioserver system_server init shell }, vendor_audio_asus_prop);
+set_prop(qti_init_shell, vendor_gpu_freqs_prop);
+set_prop(init, vendor_gpu_freqs_prop);
+get_prop({ system_server hal_power_default surfaceflinger hal_graphics_composer_default init shell }, vendor_gpu_freqs_prop);
+get_prop({ sar_setting rild system_server init shell }, vendor_asus_sar_prop);

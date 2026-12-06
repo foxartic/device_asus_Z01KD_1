@@ -1,0 +1,17 @@
+# sar_setting: ASUS SAR (specific absorption rate) helper. Talks QMI to the
+# modem SAR service (qmux socket), reads ro.config.CID to decide if this is
+# a VF_IT variant, then publishes sys.asus.sar.* state props. It previously
+# ran in the init domain (vendor_file binary, no transition), so every
+# start was an execute_no_trans denial.
+type sar_setting, domain;
+type sar_setting_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(sar_setting)
+
+qmux_socket(sar_setting);
+allow sar_setting self:socket create_socket_perms_no_ioctl;
+allowxperm sar_setting self:socket ioctl msm_sock_ipc_ioctls;
+get_prop(sar_setting, default_prop);
+set_prop(sar_setting, vendor_asus_sar_prop);
+get_prop(sar_setting, vendor_asus_sar_prop);
+set_prop(sar_setting, vendor_wifi_driver_prop);

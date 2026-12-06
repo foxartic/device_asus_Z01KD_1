@@ -12,7 +12,7 @@ vndbinder_use(hal_fingerprint_default);
 # --- camera HAL: diag, media node, OIS proc node, calibration/db files ---
 diag_use(hal_camera_default);
 allow hal_camera_default video_device:chr_file rw_file_perms;
-allow hal_camera_default proc:file r_file_perms;
+allow hal_camera_default proc:file rw_file_perms;
 allow hal_camera_default vendor_file:file lock;
 allow hal_camera_default rootfs:file r_file_perms;
 allow hal_camera_default rootfs:file lock;
@@ -92,3 +92,55 @@ allow tee rootfs:dir { search open read getattr };
 domain_auto_trans(init, vendor_toolbox_exec, qti_init_shell);
 domain_auto_trans(vendor_init, vendor_toolbox_exec, qti_init_shell);
 domain_auto_trans(vendor_init, vendor_shell_exec, qti_init_shell);
+
+# --- third audit pass / phase 2 (2026-12-06) ---
+# Post-boot scripts exec the system toybox binary directly.
+allow qti_init_shell toolbox_exec:file rx_file_perms;
+allow qti_init_shell vfat:file { read open getattr };
+allow qti_init_shell vfat:dir { search open read getattr };
+
+# Camera RGB sensor node (labelled in file_contexts).
+type asus_rgb_sensor_device, dev_type, mlstrustedobject;
+allow hal_camera_default asus_rgb_sensor_device:chr_file rw_file_perms;
+
+# Audio HAL ACDB delta files under /data/vendor/misc/audio.
+allow hal_audio_default vendor_data_file:dir { search read open getattr write };
+allow hal_audio_default vendor_data_file:file create_file_perms;
+
+# cnd connectivity DB: existing inode predates the cnd_data_file label
+# above, so keep system_data_file access for it (ioctl needs the ignore-
+# neverallows build flag; revisit with a user build).
+allow cnd system_data_file:dir { search read open getattr };
+allow cnd system_data_file:file { read write open getattr lock ioctl };
+
+# qseecomd reads/writes the Goodix feature table under /persist/data.
+allow tee rootfs:file { read write open getattr };
+
+# zygote needs exported_camera_prop read at fork time (denied 4x/boot).
+get_prop(zygote, exported_camera_prop);
+
+# Bluetooth HAL firmware/NV: /factory is rootfs-labelled, /bt_firmware is a
+# vfat mount on this non-Treble layout (legacy-um expects fw types).
+allow hal_bluetooth_qti rootfs:file r_file_perms;
+allow hal_bluetooth_qti vfat:file { read open getattr };
+allow hal_bluetooth_qti vfat:dir { search open read getattr };
+
+# modem_country helper still runs in init and talks to /dev/smd7, but
+# vendor_smd7_device is a plat-private type (qva/private) invisible to
+# vendor policy - referencing it fails the vendor cil build. Left as a
+# known denial for a later phase (needs a plat-public type or own domain
+# with a plat-side label).
+
+# vold writes mmc host sysfs; toolbox (mount helper) writes /cache/mounts.txt.
+allow vold sysfs_mmc_host:file { write open getattr };
+allow toolbox cache_file:file { write open append getattr };
+
+# tftp_server drops privileges then touches files owned by others.
+allow rfs_access self:capability dac_override;
+
+# sensors.qcom drops privileges similarly (sensors domain, phase-2 audit).
+allow sensors self:capability dac_override;
+
+# pd-mapper (vendor_pd_mapper) reads modem FW json from the vfat mount.
+allow vendor_pd_mapper vfat:file { read open getattr };
+allow vendor_pd_mapper vfat:dir { search open read getattr };

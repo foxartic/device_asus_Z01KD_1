@@ -1,0 +1,18 @@
+# ssn: ASUS factory tool run at firmware_mounts_complete. It reads
+# /factory/{SSN,ISN,COLOR,SIMCODE,REVENUECOUNTRY} (creating a fake SSN file
+# if missing) and publishes them as ro.serialno / ro.isn / ro.config.* /
+# persist.radio.multisim.config properties. It previously ran in the init
+# domain via an explicit seclabel, so exec'ing it was an execute_no_trans
+# denial on every boot and the whole tool would fail under enforcing.
+type ssn, domain;
+type ssn_exec, exec_type, vendor_file_type, file_type;
+
+init_daemon_domain(ssn)
+
+allow ssn rootfs:dir { search read open getattr write add_name };
+allow ssn rootfs:file { read write open getattr create setattr append };
+set_prop(ssn, serialno_prop);
+set_prop(ssn, default_prop);
+get_prop(ssn, serialno_prop);
+get_prop(ssn, default_prop);
+get_prop(ssn, exported3_radio_prop);
