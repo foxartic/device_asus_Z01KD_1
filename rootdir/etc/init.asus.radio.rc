@@ -1,0 +1,15 @@
+# ASUS radio boot fix: force automatic network selection after boot.
+# QCRIL re-applies manual selection (qcril.db manual_prov) at every boot
+# and short-circuits the framework's automatic-selection request, leaving
+# the modem emergency-only. nas_auto_fix.sh drives QMI NAS directly via
+# qmi_simple_ril_test nw_auto once per boot (see the script header).
+
+service vendor-nas-auto /vendor/bin/sh /vendor/bin/nas_auto_fix.sh
+    class core
+    user root
+    seclabel u:r:qti_init_shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start vendor-nas-auto
