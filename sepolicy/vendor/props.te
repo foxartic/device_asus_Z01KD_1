@@ -25,7 +25,7 @@ type vendor_asus_storage_prop, property_type;
 type vendor_crash_cnt_prop, property_type;
 
 set_prop(gx_fpd, vendor_goodix_fp_prop);
-get_prop({ gx_fpd fingerprintd hal_fingerprint_default system_server init shell }, vendor_goodix_fp_prop);
+get_prop({ gx_fpd fingerprintd hal_fingerprint_default qti_init_shell system_server init shell }, vendor_goodix_fp_prop);
 
 set_prop(hal_gnss_qti, vendor_asus_gps_prop);
 get_prop({ hal_gnss_qti location system_server init shell }, vendor_asus_gps_prop);
@@ -52,7 +52,7 @@ set_prop(tee, vendor_tee_listeners_prop);
 get_prop({ tee hal_keymaster_default hal_gatekeeper_default system_server init shell }, vendor_tee_listeners_prop);
 
 set_prop(qti_init_shell, vendor_gralloc_debug_prop);
-get_prop({ hal_graphics_composer_default hal_graphics_allocator_default surfaceflinger init shell }, vendor_gralloc_debug_prop);
+get_prop({ hal_graphics_composer_default hal_graphics_allocator_default hal_camera_default surfaceflinger init shell }, vendor_gralloc_debug_prop);
 
 set_prop(qti_init_shell, vendor_wifi_driver_prop);
 get_prop({ hal_wifi_supplicant_default hal_wifi_default system_server init shell }, vendor_wifi_driver_prop);
@@ -90,3 +90,4 @@ set_prop(init, vendor_post_boot_prop);
 get_prop({ qti_init_shell system_server hal_perf_default init shell }, vendor_post_boot_prop);
 set_prop(qti_init_shell, vendor_asus_storage_prop);
 get_prop({ system_server init shell }, vendor_asus_storage_prop);
+set_prop(qti_init_shell, vendor_goodix_fp_prop);

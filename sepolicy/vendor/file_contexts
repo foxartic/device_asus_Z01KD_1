@@ -46,6 +46,19 @@
 # Pre-existing inodes keep system_data_file - see supplement fallback allow.
 /(vendor|system/vendor)/bin/modem_country                                  u:object_r:vendor_dun-server_exec:s0
 /data/time(/.*)?                                                          u:object_r:vendor_time_data_file:s0
+
+# ASUS ext4 partitions checked by e2fsck via raw node at boot: label the
+# raw nodes and by-name symlinks asus_data_block_device (type + fsck/init
+# allows in z01kd_supplement.te) instead of generic block_device, which
+# fsck may not open under enforcing. p31=factory p71=ADF p72=APD p75=asusfw.
+/dev/block/mmcblk0p31                                                       u:object_r:asus_data_block_device:s0
+/dev/block/mmcblk0p71                                                       u:object_r:asus_data_block_device:s0
+/dev/block/mmcblk0p72                                                       u:object_r:asus_data_block_device:s0
+/dev/block/mmcblk0p75                                                       u:object_r:asus_data_block_device:s0
+/dev/block/platform/soc/c0c4000.sdhci/by-name/factory                       u:object_r:asus_data_block_device:s0
+/dev/block/platform/soc/c0c4000.sdhci/by-name/ADF                           u:object_r:asus_data_block_device:s0
+/dev/block/platform/soc/c0c4000.sdhci/by-name/APD                           u:object_r:asus_data_block_device:s0
+/dev/block/platform/soc/c0c4000.sdhci/by-name/asusfw                        u:object_r:asus_data_block_device:s0
 /data/connectivity(/.*)?                                                  u:object_r:cnd_data_file:s0
 
 # The Adreno kgsl nodes ship with the generic 'device' label, so every app and

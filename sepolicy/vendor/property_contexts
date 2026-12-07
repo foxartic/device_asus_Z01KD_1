@@ -44,5 +44,14 @@ asus.storage.primary.status      u:object_r:vendor_asus_storage_prop:s0 exact
 camera.beautylive.support_torch  u:object_r:vendor_camera_log_prop:s0 exact
 goodix.version.fw                u:object_r:vendor_goodix_fp_prop:s0 exact
 goodix.version.hal               u:object_r:vendor_goodix_fp_prop:s0 exact
+goodix.version.ta                u:object_r:vendor_goodix_fp_prop:s0 exact
+goodix.version.cfg               u:object_r:vendor_goodix_fp_prop:s0 exact
+goodix.fp.version                u:object_r:vendor_goodix_fp_prop:s0 exact
 persist.asus.pvcabc              u:object_r:vendor_camera_log_prop:s0 exact
 asus.storage.primary.size        u:object_r:vendor_asus_storage_prop:s0 exact
+asus.storage.primary.health      u:object_r:vendor_asus_storage_prop:s0 exact
+asus.storage.primary.healthtypeA u:object_r:vendor_asus_storage_prop:s0 exact
+asus.storage.primary.healthtypeB u:object_r:vendor_asus_storage_prop:s0 exact
+asus.storage.primary.type        u:object_r:vendor_asus_storage_prop:s0 exact
+camera.asuscamera                u:object_r:vendor_camera_log_prop:s0 exact
+fp.version.driver                u:object_r:vendor_goodix_fp_prop:s0 exact

@@ -54,16 +54,16 @@ TARGET_BOARD_PLATFORM := sdm660
 TARGET_BOARD_PLATFORM_GPU := qcom-adreno512
 
 # Kernel
-# androidboot.selinux=permissive matches the live device (ro.boot.selinux=permissive).
-# Without it init falls back to enforcing, and this non-Treble port needs
-# permissive for the ASUS proprietary blobs (audio / NFC / RIL).
+# No androidboot.selinux token: init falls back to enforcing (verified
+# booting enforcing in SELinux phase 4, after phases 1-3 policy work).
+# androidboot.selinux=permissive was load-bearing until then.
 # log_buf_len=16M: the WCNSS bring-up messages print in the first two seconds and
 # the 256 KiB default ring is overwritten before adb comes up.
 # quiet, without earlycon or user_debug: with a console=ttyMSM0 the kernel writes every
 # printk synchronously to a 115200 UART, and the measured boot window emits 1.39 MB,
 # about 120 s of serial time. quiet only silences the console, the 16M ring buffer
 # still holds the records for dmesg over adb.
-BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200,n8 androidboot.console=ttyMSM0 quiet androidboot.hardware=qcom msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 sched_enable_hmp=1 sched_enable_power_aware=1 service_locator.enable=1 swiotlb=1 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 androidboot.selinux=permissive icnss.quirks=416 log_buf_len=16M
+BOARD_KERNEL_CMDLINE := console=ttyMSM0,115200,n8 androidboot.console=ttyMSM0 quiet androidboot.hardware=qcom msm_rtb.filter=0x37 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 sched_enable_hmp=1 sched_enable_power_aware=1 service_locator.enable=1 swiotlb=1 androidboot.configfs=true androidboot.usbcontroller=a800000.dwc3 icnss.quirks=416 log_buf_len=16M
 BOARD_KERNEL_BASE := 0x00000000
 BOARD_KERNEL_PAGESIZE := 4096
 BOARD_RAMDISK_OFFSET := 0x01000000
@@ -94,7 +94,8 @@ TARGET_COPY_OUT_VENDOR := system/vendor
 # Recovery
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 
-# SELinux: the port boots permissive. sdm660 is a CAF UM platform, so pull in
+# SELinux: enforcing since phase 4 (see kernel cmdline note above).
+# sdm660 is a CAF UM platform, so pull in
 # the legacy-um vendor policy (device/qcom/sepolicy-legacy-um): it defines the
 # QCOM domains (cnd, netmgrd, tee/qseecomd, vendor_msm_irqbalanced, hvdcp,
 # vendor_pd_mapper, rmt_storage, ipacm, thermal-engine, sensors, ...) and the
@@ -102,8 +103,7 @@ TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/rootdir/etc/fstab.qcom
 # power_supply/leds, venus subsys) that AOSP policy does not know. Without it
 # those daemons all run in the init domain and trip ~2k AVC denials per boot.
 # Our own sepolicy/vendor (added last) carries only Z01KD_1-specific labels
-# and supplemental allows on top of it. androidboot.selinux=permissive above
-# stays: this is still not enforcing-ready.
+# and supplemental allows on top of it.
 include device/qcom/sepolicy-legacy-um/SEPolicy.mk
 BOARD_VENDOR_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy/vendor
 

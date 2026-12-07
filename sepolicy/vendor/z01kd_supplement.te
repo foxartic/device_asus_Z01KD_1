@@ -214,3 +214,27 @@ allow rild vendor_file:file ioctl;
 get_prop(system_server, userspace_reboot_exported_prop);
 get_prop(bootanim, userspace_reboot_exported_prop);
 get_prop(system_server, userspace_reboot_config_prop);
+
+# --- phase 4 (first enforcing boot: 47 permissive=0 lines, all fixed here) ---
+# Camera HAL searches its data dir and reads the gralloc debug props
+# (reader added in props.te).
+allow hal_camera_default camera_data_file:dir { search read open getattr };
+# IMS app (system_app) finds the imsrcsd HAL; audio HAL probes for the
+# (absent) broadcast radio HAL at startup.
+allow system_app hal_imsrcsd_hwservice:hwservice_manager find;
+allow hal_audio_default hal_broadcastradio_hwservice:hwservice_manager find;
+# cnd registers its data factory service under the default hwservice type.
+allow cnd default_android_hwservice:hwservice_manager add;
+# Camera2 (platform_app) and system_server read the camera-disable prop.
+get_prop(platform_app, exported_camera_prop);
+get_prop(system_server, exported_camera_prop);
+# ese power manager searches the mounted firmware dir at startup.
+allow hal_esepowermanager_qti vfat:dir { search read open getattr };
+
+# ASUS ext4 partitions fsck'd by raw node at boot (factory/ADF/APD/asusfw):
+# generic block_device is neverallow-banned for fsck, so give them their
+# own type (file_contexts labels raw nodes + by-name symlinks) and allow
+# fsck + init (mounts them from fstab) on it.
+type asus_data_block_device, dev_type;
+allow fsck asus_data_block_device:blk_file rw_file_perms;
+allow init asus_data_block_device:blk_file rw_file_perms;
