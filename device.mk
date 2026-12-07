@@ -213,6 +213,11 @@ PRODUCT_PACKAGES += \
 PRODUCT_BOOT_JARS += \
     telephony-ext
 
+# IMS feature declaration: ImsResolver gates binding on
+# android.hardware.telephony.ims; without it VoLTE never binds.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml
+
 # 1080x1920 at 401 ppi. Nothing sets ro.sf.lcd_density - init.qcom.early_boot.sh
 # never reaches set_density_by_fb - so SurfaceFlinger falls back to 160 dpi and
 # the framework selects the tablet layout.
