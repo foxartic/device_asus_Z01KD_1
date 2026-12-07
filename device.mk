@@ -593,6 +593,7 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance:system/vendor/bin/qmi-framework-tests/qmi_test_mt_client_init_instance \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/sp:system/vendor/bin/sp \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/umount_apd.sh:system/vendor/bin/umount_apd.sh \
+    $(LOCAL_PATH)/prebuilts/system/vendor/bin/usb_prefs_seed.sh:system/vendor/bin/usb_prefs_seed.sh \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/widevine.sh:system/vendor/bin/widevine.sh
 
 # Vendor init scripts and firmware manifests that only exist on the live device.

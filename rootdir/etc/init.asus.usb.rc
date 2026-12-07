@@ -1,5 +1,12 @@
 ############ ASUS USB RC file ############
 
+# Seed UsbDeviceManager's default USB functions (mtp,adb) at post-fs-data,
+# before system_server reads its pinned prefs. DT-only replacement for the
+# dropped frameworks/base fallback patch; see usb_prefs_seed.sh. Only
+# writes when the user has never chosen a default.
+on post-fs-data
+    exec u:r:qti_init_shell:s0 -- /vendor/bin/sh /vendor/bin/usb_prefs_seed.sh
+
 # +++ Init state from init.qcom.usb.rc +++
 on charger
     mkdir /dev/usb-ffs 0770 shell shell

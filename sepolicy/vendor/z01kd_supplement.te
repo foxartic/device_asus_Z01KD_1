@@ -215,6 +215,12 @@ get_prop(system_server, userspace_reboot_exported_prop);
 get_prop(bootanim, userspace_reboot_exported_prop);
 get_prop(system_server, userspace_reboot_config_prop);
 
+# usb_prefs_seed.sh (init.asus.usb.rc post-fs-data, qti_init_shell domain):
+# creates UsbDeviceManagerPrefs.xml under /data/system_de/0 if absent.
+allow qti_init_shell vendor_file:file { read open getattr };
+allow qti_init_shell system_data_file:dir { search read open getattr write create add_name };
+allow qti_init_shell system_data_file:file { read write open getattr create setattr unlink rename };
+
 # --- phase 4 (first enforcing boot: 47 permissive=0 lines, all fixed here) ---
 # Camera HAL searches its data dir and reads the gralloc debug props
 # (reader added in props.te).
