@@ -100,8 +100,3 @@
 # specificity, not order, decides at load time.)
 /persist/sensors(/.*)? u:object_r:sensors_persist_file:s0
 /persist/rfs(/.*)?     u:object_r:persist_rfs_file:s0
-
-# Boot-time NAS auto-selection fixer (vendor-nas-auto service runs in
-# qti_init_shell via init.asus.radio.rc; label the blob tool with that
-# domain's exec type so the service can entrypoint-execute it).
-/vendor/bin/qmi_simple_ril_test u:object_r:qti_init_shell_exec:s0

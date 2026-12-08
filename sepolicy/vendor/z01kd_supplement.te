@@ -244,10 +244,3 @@ allow hal_esepowermanager_qti vfat:dir { search read open getattr };
 type asus_data_block_device, dev_type;
 allow fsck asus_data_block_device:blk_file rw_file_perms;
 allow init asus_data_block_device:blk_file rw_file_perms;
-
-# Boot-time NAS auto-selection service (vendor-nas-auto, seclabel
-# qti_init_shell) runs qmi_simple_ril_test nw_auto via nas_auto_fix.sh
-# (init.asus.radio.rc). SMD transport and radio props are already allowed
-# for qti_init_shell in legacy-um; the tool and its vendor libs need
-# read/map (entrypoint into qti_init_shell is via qti_init_shell_exec).
-allow qti_init_shell vendor_file:file { r_file_perms map };

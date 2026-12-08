@@ -149,7 +149,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_PACKAGES += \
     init.asus.usb.rc \
     init.asus.perf.rc \
-    init.asus.radio.rc \
     init.qcom.factory.rc \
     init.qcom.rc \
     init.recovery.qcom.rc \
@@ -190,12 +189,8 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@2.0-impl
 
 # RIL: without this rild takes the no-ril path and never registers IRadio
-# Default preferred network mode LTE/GSM/WCDMA for both slots; nothing set
-# this, so the framework fell back to WCDMA-pref (0). QCRIL manual-selection
-# at boot is handled separately by init.asus.radio.rc/nas_auto_fix.sh.
 PRODUCT_PROPERTY_OVERRIDES += \
-    rild.libpath=/vendor/lib64/libril-qc-qmi-1.so \
-    ro.telephony.default_network=9,9
+    rild.libpath=/vendor/lib64/libril-qc-qmi-1.so
 
 # 1080x1920 at 401 ppi. Nothing sets ro.sf.lcd_density - init.qcom.early_boot.sh
 # never reaches set_density_by_fb - so SurfaceFlinger falls back to 160 dpi and
@@ -599,7 +594,6 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/sp:system/vendor/bin/sp \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/umount_apd.sh:system/vendor/bin/umount_apd.sh \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/usb_prefs_seed.sh:system/vendor/bin/usb_prefs_seed.sh \
-    $(LOCAL_PATH)/prebuilts/system/vendor/bin/nas_auto_fix.sh:system/vendor/bin/nas_auto_fix.sh \
     $(LOCAL_PATH)/prebuilts/system/vendor/bin/widevine.sh:system/vendor/bin/widevine.sh
 
 # Vendor init scripts and firmware manifests that only exist on the live device.
