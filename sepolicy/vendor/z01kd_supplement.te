@@ -27,6 +27,10 @@ allow hal_sensors_default proc:file r_file_perms;
 allow hal_graphics_composer_default sysfs:file rw_file_perms;
 allow hal_power_default sysfs:file r_file_perms;
 
+# --- USB port HAL: traverse sysfs to read the msm-dwc3 role / charger state ---
+allow hal_usb_default sysfs:dir search;
+allow hal_usb_default sysfs:file r_file_perms;
+
 # --- init itself: perf-tuning writes, fw version reads, wakelock, scripts ---
 allow init proc:file { read write append open getattr };
 allow init sysfs_devices_system_cpu:file { read write open getattr };

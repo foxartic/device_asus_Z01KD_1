@@ -159,14 +159,31 @@ PRODUCT_PACKAGES += \
     vendor_rfs_tree \
     root_mount_dirs \
 
-# USB: deliberately no android.hardware.usb HAL service. The @1.0 AOSP
-# service cannot link android.hardware.usb@1.0.so in this non-Treble layout
-# (the lib only ships inside the VNDK APEX, which the vendor namespace does
-# not search), so init restart-looped it every ~5 s and flooded logcat with
-# linker errors. It could not drive functions anyway: setCurrentFunctions
-# needs the @1.1+ gadget HAL. UsbDeviceManager therefore uses
-# UsbHandlerLegacy, and init.asus.usb.rc drives configfs through
-# sys.usb.config (see the persist.sys.usb.config override below).
+# USB: no gadget HAL. setCurrentFunctions needs the @1.1+ gadget HAL, so
+# UsbDeviceManager uses UsbHandlerLegacy and init.asus.usb.rc drives configfs
+# through sys.usb.config (see the persist.sys.usb.config override below).
+#
+# However, UsbPortManager still needs an android.hardware.usb@1.0::IUsb port
+# HAL: with no port, UsbBackend.getDataRole() is DATA_ROLE_NONE and Settings
+# greys out the entire "Use USB for" section even though the legacy handler
+# can apply those functions. The 4.4 kernel has neither the Type-C class nor
+# the dual-role class the AOSP HAL enumerates, so usb/ ships a tiny port HAL
+# that reports the msm-dwc3 role from /sys/devices/soc/a800000.ssusb/mode as
+# a fixed device (UFP) port. It deliberately does not advertise role
+# switching: this device's DTS wires no vbus_dwc3-supply, so dwc3 host mode
+# would not turn on the PM660 OTG boost, and the charger's TYPEC_POWER_ROLE
+# property is not writable from userspace. A real "Controlled by" switch would
+# need kernel/DTS work, not just a HAL change.
+PRODUCT_PACKAGES += \
+    z01kd.hardware.usb@1.0-service
+
+# The service links android.hardware.usb@1.0, which is a VNDK library and as
+# such is only installed into the VNDK APEX.  The legacy linker namespace this
+# device uses (see usb/Android.bp) does not search the APEX, so provide the
+# same library in /vendor/lib64.  The prebuilt is the stripped output of the
+# android.hardware.usb@1.0 module from this tree, so the ABI matches exactly.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/usb/prebuilt/lib64/android.hardware.usb@1.0.so:$(TARGET_COPY_OUT_VENDOR)/lib64/android.hardware.usb@1.0.so
 
 # Audio: legacy policy manager config + speaker amp/route libs from stock
 PRODUCT_COPY_FILES += \

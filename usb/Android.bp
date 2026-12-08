@@ -1,0 +1,37 @@
+// USB port HAL for Z01KD.  Stem keeps the installed filename identical to the
+// AOSP service so the existing hal_usb_default file context (and therefore the
+// hal_usb_default SELinux domain, which may read sysfs) applies.
+cc_binary {
+    name: "z01kd.hardware.usb@1.0-service",
+    stem: "android.hardware.usb@1.0-service",
+    defaults: ["hidl_defaults"],
+    vendor: true,
+    relative_install_path: "hw",
+    init_rc: ["android.hardware.usb@1.0-service.rc"],
+    vintf_fragments: ["android.hardware.usb@1.0-service.xml"],
+    srcs: [
+        "UsbPortHal.cpp",
+    ],
+    shared_libs: [
+        "android.hardware.usb@1.0",
+        "libbase",
+        "libhidlbase",
+        "liblog",
+        "libutils",
+    ],
+}
+
+// android.hardware.usb@1.0 is a VNDK library (vndk.enabled in
+// hardware/interfaces/usb/1.0/Android.bp), so it is only installed into the
+// VNDK APEX.  Treble devices find it through an ld.config vendor namespace
+// that includes the APEX; this device uses the legacy single-namespace config
+// (its /vendor is a symlink to /system/vendor), whose search paths are only
+// /system, /system/system_ext, /system/product, /vendor and /odm lib dirs.
+// The service therefore failed at startup with
+//   CANNOT LINK EXECUTABLE ... library "android.hardware.usb@1.0.so" not found
+// Install an exact copy of that same module output as an ordinary vendor
+// library (prebuilt/lib64, installed by device.mk) so the legacy namespace
+// finds it in /vendor/lib64.  The AOSP v29 VNDK prebuilt cannot be used
+// instead: it needs libhidltransport.so/libhwbinder.so, which the Android 11
+// platform no longer provides.
+
