@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <carrier_config_list>
     <carrier_config>
+        <string name="config_ims_package_override_string">org.codeaurora.ims</string>
         <string name="config_ims_mmtel_package_override_string">org.codeaurora.ims</string>
+        <string name="config_ims_rcs_package_override_string">org.codeaurora.ims</string>
         <boolean name="apn_expand_bool" value="true" />
         <boolean name="world_phone_bool" value="true" />
         <boolean name="allow_adding_apns_bool" value="true" />
