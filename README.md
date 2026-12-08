@@ -188,6 +188,16 @@ and was fixed at some point", not as "working today".
   load-bearing; changing either breaks blob loading.
 * Combined 32/64-bit builds rely on `ALLOW_MISSING_DEPENDENCIES := true` and
   `BUILD_BROKEN_DUP_RULES := true`.
+* Fingerprint/home touch (reported 2026-12-08, deferred — fix later):
+  touching the front fingerprint sensor does not reliably go to the
+  homescreen. The Goodix HAL (`gx_fpd` + `fingerprint@2.1`) runs and
+  reports ready, the `goodixfp` input device and `WAKEUP` HOME keylayout
+  are present, and there are no SELinux denials, but no prints are
+  enrolled after the `/data` format (enroll in Settings → Security →
+  Fingerprint). Whether a touch emits key events at all is unconfirmed
+  (on-device captures were lost to stdio buffering / session kills);
+  next step is a detached `setsid dd` or `getevent -c` capture on
+  `/dev/input/event5` while touching with the screen on.
 
 ## Maintenance
 
