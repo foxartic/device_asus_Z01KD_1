@@ -197,22 +197,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     rild.libpath=/vendor/lib64/libril-qc-qmi-1.so \
     ro.telephony.default_network=9,9
 
-# VoLTE: QTI IMS service provider (VT priv-app ims.apk, org.codeaurora.ims)
-# needs these CodeAurora telephony libraries; without them Jio (LTE-only,
-# carrier_volte_available=true) has no IMS service to bind and incoming
-# calls fail with "switched off" even when camped on LTE.
-PRODUCT_PACKAGES += \
-    ims-ext-common \
-    ims_ext_common.xml \
-    qti-telephony-hidl-wrapper \
-    qti_telephony_hidl_wrapper.xml \
-    qti-telephony-utils \
-    qti_telephony_utils.xml \
-    telephony-ext
-
-PRODUCT_BOOT_JARS += \
-    telephony-ext
-
 # 1080x1920 at 401 ppi. Nothing sets ro.sf.lcd_density - init.qcom.early_boot.sh
 # never reaches set_density_by_fb - so SurfaceFlinger falls back to 160 dpi and
 # the framework selects the tablet layout.
