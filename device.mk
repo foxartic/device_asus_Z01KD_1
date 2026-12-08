@@ -337,15 +337,16 @@ PRODUCT_BOOT_JARS += device-hidl-java-compat
 # and re-verify services.jar on every boot.
 PRODUCT_PACKAGES += device-hidl-java-compat
 
-# dpmd has the same problem one layer down: libdpmframework.so imports
-# strdup8to16, which Android 11 removed from libcutils, so the daemon exec-fails.
-# compat/ rebuilds that symbol, and because the blob's DT_NEEDED list has no spare
-# entry the stock dpmd.rc is overridden here to preload it.
-PRODUCT_PACKAGES += \
-    libdpmcompat
-
-PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/prebuilts/init/dpmd.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/dpmd.rc
+# dpmd is not installed: libdpmframework.so imports strdup8to16, which
+# Android 11 removed from libcutils, so the daemon exec-fails at startup and
+# init restart-loops it. compat/ rebuilds that symbol and the stock rc was
+# overridden to LD_PRELOAD it, but the preload is not honored for the
+# init-launched vendor_dpmd domain, so the daemon still cannot start. Its
+# client app (com.qti.dpmserviceapp, above) is already gone for framework
+# incompatibility, and telephony works without it, so neither the binary nor
+# the rc is shipped (the compat sources remain for a patchdeps-style revival).
+# libdpmframework.so and the boot jars above stay: inert without the daemon,
+# and qcrilmsgtunnel needs the jars on the boot classpath.
 
 # libsettings.so, pulled in by libril-qc-qmi-1.so, libril-qc-hal-qmi.so and
 # libqcrilFramework.so, and the widevine blobs were linked against protobuf 3.6.
