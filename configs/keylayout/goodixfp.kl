@@ -1,6 +1,6 @@
 # Android 10 has no FINGERPRINT_SWIPE/EARLYWAKEUP/LONGPRESS key labels, and a kl
 # naming an unknown label fails to parse, which drops the device back to Generic.kl.
-key 102    HOME    VIRTUAL
-key 187    HOME    VIRTUAL
-key 188    HOME    VIRTUAL
-key 191    HOME    VIRTUAL
+key 102    HOME    WAKEUP VIRTUAL
+key 187    HOME    WAKEUP VIRTUAL
+key 188    HOME    WAKEUP VIRTUAL
+key 191    HOME    WAKEUP VIRTUAL
