@@ -154,8 +154,8 @@ images. Wiping `persist` is not required and not recommended.
 
 ## Hardware status
 
-Nothing here was re-verified in the session that produced this tree: no device
-and no `adb` were available, so the table records what the bring-up commits
+Nothing here was re-verified in the session that produced this tree except
+where the last column says so: most rows record what the bring-up commits
 addressed, not a fresh test result. Treat "addressed" as "the code path exists
 and was fixed at some point", not as "working today".
 
@@ -171,8 +171,8 @@ and was fixed at some point", not as "working today".
 | Audio | audio shims, XML audio policy, mixer paths per SKU | no |
 | Sensors | SSC HAL preload fix (`libutilscallstack`) | no |
 | GPS | xtra-daemon disabled (Scudo crash loop), GNSS 1.0 | no |
-| RIL / telephony | QTI blobs, boot jars, native `dpmd`; `dpmserviceapp` removed (calls an ASUS-only framework method); permissive required | no |
-| Fingerprint (Goodix) | `gxFpDaemon` domain, `goodixfp.b0*` firmware | no |
+| RIL / telephony | QTI blobs, boot jars; `dpmd` removed (dead on Android 11) and `dpmserviceapp` removed (calls an ASUS-only framework method) | no |
+| Fingerprint (Goodix) | `gxFpDaemon` domain + `goodix.fp` service label, `goodixfp.b0*` firmware | yes (2026-12-09) |
 | Vibrator | HAL version fix | no |
 | USB | `mtp,adb` default composition | no |
 | Charging | `CONFIG_ASUS_PD_CHARGER` | no |
@@ -180,9 +180,9 @@ and was fixed at some point", not as "working today".
 
 ## Known issues
 
-* SELinux runs permissive (`androidboot.selinux=permissive` in
-  `BOARD_KERNEL_CMDLINE`). The stock 8.1 audio / NFC / RIL blobs are not fully
-  labelled; do not switch to enforcing without a device to collect denials from.
+* SELinux runs enforcing and was verified on hardware. The stock 8.1 audio /
+  NFC / RIL blobs needed explicit labels and supplemental allows (see
+  `sepolicy/vendor/`); collect `dmesg`/`logcat` denials before adding rules.
 * The vendor tree is an 8.1/10 mix on a non-Treble layout. `PRODUCT_FULL_TREBLE_OVERRIDE
   := false` and a hand-written `configs/ld.config.29.txt` vendor namespace are
   load-bearing; changing either breaks blob loading.
@@ -190,21 +190,32 @@ and was fixed at some point", not as "working today".
   `BUILD_BROKEN_DUP_RULES := true`.
 * Fingerprint/home touch (reported 2026-12-08, fixed 2026-12-09): touching
   the front fingerprint sensor (touch-only, not pressable) goes to the
-  homescreen. Chain: TA/preprocessor (gxFpDaemon via
-  libfpservice+gxfingerprint) converts a nav-mode touch into a key event on
-  the kernel `goodixfp` input device (tap=831->191, click=189->189,
-  double-tap/early-wake=832->192; kernel `GF_EARLY_WAKE` also sends F22/192
-  on touch while the screen is off), and InputReader maps it via
-  `configs/keylayout/goodixfp.kl`. The .kl maps every touch code the
-  daemon/kernel can emit (102/187/188/189/190/191/192) to `HOME WAKE
-  VIRTUAL`, and `persist.sys.fp.navigation=1` / `persist.asus.fp.wakeup=1`
-  are set both in init.goodix.rc (post-fs-data) and as system properties.
-  The earlier revision used the flag `WAKEUP`, which Android 11's
-  KeyLayoutMap rejects (`Expected key flag label`); that discarded the
-  whole file, and the device silently fell back to `Generic.kl` (where key
-  102 is `MOVE_HOME` and F17-F23 are commented out), so no touch ever
-  produced a HOME action. The only valid label in this release is `WAKE`.
-  Verified with AOSP's host `validatekeymaps`.
+  homescreen. Two independent bugs had to be fixed:
+  1. SELinux blocked the whole sensor. `gxFpDaemon` publishes `goodix.fp` on
+     `vndbinder`, but the service had no label, so it landed in
+     `default_android_vndservice` and the HAL was denied
+     `{ find } ... tclass=service_manager`. `goodix_sensor_init()` then failed
+     with `Fp::connect failed` and the HAL respawned forever (0 prints
+     enrolled, no IRQ on touch). The service now has its own
+     `goodix_fp_service` type via `sepolicy/vendor/vndservice_contexts`, with
+     scoped `add`/`find` allows in `sepolicy/vendor/gx_fpd.te`.
+  2. The keylayout used the flag `WAKEUP`, which Android 11's KeyLayoutMap
+     rejects (`Expected key flag label`). That discarded the whole file and
+     the device silently fell back to `Generic.kl` (where key 102 is
+     `MOVE_HOME` and F17-F23 are commented out), so no touch produced a HOME
+     action.
+  With the daemon reachable, nav mode is active while the screen is on
+  (`persist.sys.fp.navigation=1` set in init.goodix.rc) and the
+  TA/preprocessor (libfpservice + gxfingerprint) converts a touch into
+  `GF_IOC_SENDKEY` on the kernel `goodixfp` input device (tap=831,
+  click=189, double-tap/early-wake=832; `GF_EARLY_WAKE` also sends F22 on
+  touch while the screen is off). `configs/keylayout/goodixfp.kl` maps every
+  code the daemon/kernel can emit (102/187/188/189/190/191/192) to `HOME
+  WAKE VIRTUAL`; the only valid wake label in this release is `WAKE`.
+  Verified on hardware: `validatekeymaps` reports Success, `dumpsys
+  fingerprint` shows `HAL deaths since last reboot: 0`, and a sensor tap
+  resumes the launcher (`wm_set_resumed_activity ... QuickstepLauncher`).
+  Fingerprint unlock and the touch-as-home gesture both work.
 
 ## Maintenance
 

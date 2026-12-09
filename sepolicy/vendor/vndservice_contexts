@@ -1,0 +1,4 @@
+# gxFpDaemon's vndbinder interface; labelled here so hal_fingerprint_default
+# gets a scoped find allow instead of the unlabelled default_android_vndservice
+# type (which is denied to the fingerprint HAL).
+goodix.fp    u:object_r:goodix_fp_service:s0

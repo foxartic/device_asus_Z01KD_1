@@ -14,3 +14,13 @@ allow gx_fpd ion_device:chr_file rw_file_perms;
 vndbinder_use(gx_fpd);
 binder_call(gx_fpd, hal_fingerprint_default);
 binder_call(hal_fingerprint_default, gx_fpd);
+
+# The daemon publishes its binder interface as "goodix.fp" on vndbinder and
+# the fingerprint HAL (libfp_client) looks it up by name. It used to land in
+# the unlabelled default_android_vndservice type, so hal_fingerprint_default
+# was denied { find } and goodix_sensor_init() always failed ("Fp::connect
+# failed", no service in vndbinder's service list). Label it in
+# vndservice_contexts and allow the pair to find/add it.
+type goodix_fp_service, vndservice_manager_type;
+allow gx_fpd goodix_fp_service:service_manager { add find };
+allow hal_fingerprint_default goodix_fp_service:service_manager find;
