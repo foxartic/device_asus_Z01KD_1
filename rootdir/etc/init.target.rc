@@ -37,6 +37,14 @@ on post-fs
     write /cache/bl-postsfs 1
     copy /system/build.prop /cache/bl-sys
 
+    # The stock charger driver polls /cache/charger/CHGLimit (ultra battery
+    # life) from a workqueue. /cache is 0770 system:cache, so the root kworker
+    # counts as "other" and its filp_open() needs CAP_DAC_OVERRIDE - which
+    # AOSP neverallows for the kernel domain (public/kernel.te), producing two
+    # avc denials every monitor cycle. The bit only restores DAC traversal;
+    # SELinux still limits app domains to getattr on cache_file.
+    chmod 0771 /cache
+
 on post-fs-data
     write /cache/bl-postsfsdata 1
 

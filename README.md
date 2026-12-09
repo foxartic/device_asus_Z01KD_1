@@ -216,6 +216,18 @@ and was fixed at some point", not as "working today".
   fingerprint` shows `HAL deaths since last reboot: 0`, and a sensor tap
   resumes the launcher (`wm_set_resumed_activity ... QuickstepLauncher`).
   Fingerprint unlock and the touch-as-home gesture both work.
+* SELinux log flood (fixed 2026-12-09): the ASUS charger workqueue
+  (`smb-lib.c` `asus_min_monitor_work`) polls `/cache/charger/CHGLimit` every
+  60 s with `filp_open()`. Since `/cache` is `0770 system:cache`, the root
+  kworker counted as "other" and the lookup needed `CAP_DAC_OVERRIDE`, which
+  AOSP neverallows for the kernel domain, so every cycle logged a
+  `dac_read_search`/`dac_override` pair (~2.8k lines/day in MatLog).
+  `init.target.rc` now restores the DAC search bit (`chmod 0771 /cache`) and
+  vendor policy grants the kernel directory search on `cache_file` only.
+  Verified: 0 denials over multiple monitor cycles. One benign denial remains
+  at every boot: `wcnss_service` reading the plat-private
+  `vendor_wigig_core_prop` (WiGig hardware is absent; the type is invisible to
+  vendor policy, so it cannot be fixed from the device tree).
 
 ## Maintenance
 

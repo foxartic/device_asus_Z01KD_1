@@ -248,3 +248,11 @@ allow hal_esepowermanager_qti vfat:dir { search read open getattr };
 type asus_data_block_device, dev_type;
 allow fsck asus_data_block_device:blk_file rw_file_perms;
 allow init asus_data_block_device:blk_file rw_file_perms;
+
+# The stock charger driver polls /cache/charger/CHGLimit (ultra battery life)
+# from a workqueue with filp_open(). init.target.rc restores the DAC traversal
+# bit on /cache, but the kernel domain has no cache_file rule in AOSP policy,
+# so lookup then trips { search } instead. Scope it to directory search: the
+# only thing the kernel needs is to resolve the (normally absent) path.
+allow kernel cache_file:dir search;
+
