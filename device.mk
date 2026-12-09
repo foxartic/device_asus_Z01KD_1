@@ -81,6 +81,17 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/keylayout/fts_ts.kl:$(TARGET_COPY_OUT_VENDOR)/usr/keylayout/fts_ts.kl \
     $(LOCAL_PATH)/prebuilts/init/init.goodix.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodix.rc \
 
+# Fingerprint navigation: gxFpDaemon's FpService constructor enables nav
+# mode (the bit that makes the preprocessor turn a sensor touch into a tap
+# key event on the goodixfp input device) only if persist.sys.fp.navigation
+# reads "1" at daemon startup, and the preprocessor likewise gates on
+# persist.asus.fp.wakeup. init.goodix.rc sets both at post-fs-data; repeat
+# them as build properties so the values are already in place when init
+# loads properties, independent of rc trigger ordering.
+PRODUCT_PROPERTY_OVERRIDES += \
+    persist.asus.fp.wakeup=1 \
+    persist.sys.fp.navigation=1
+
 # Low power Whitelist
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/qti_whitelist.xml:system/etc/sysconfig/qti_whitelist.xml \

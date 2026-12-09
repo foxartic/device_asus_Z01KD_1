@@ -1,6 +1,26 @@
-# Android 10 has no FINGERPRINT_SWIPE/EARLYWAKEUP/LONGPRESS key labels, and a kl
-# naming an unknown label fails to parse, which drops the device back to Generic.kl.
+# Goodix fingerprint sensor (kernel input device "goodixfp", fphandle.c).
+# The sensor is touch-only (not pressable): a finger touch must act as HOME.
+# The key codes below are the REPORT side of the kernel key_map (val -> report):
+#   102 KEY_HOME     direct HOME event
+#   187 KEY_F17      swipe up    (daemon val 827)
+#   188 KEY_F18      swipe down  (daemon val 828)
+#   189 KEY_F19      click / swipe left (daemon val 189 CLICK and 829 LEFT
+#                    both report F19; the kernel cannot tell them apart)
+#   190 KEY_F20      swipe right (daemon val 830)
+#   191 KEY_F21      tap         (daemon val 831; device_send_key() converts
+#                    every HOME/MENU/BACK press into this TAP event)
+#   192 KEY_F22      double tap  (daemon val 832; also sent by the kernel
+#                    gf_irq early-wake path (GF_EARLY_WAKE) on touch while
+#                    the screen is off)
+# Android 11 has no FINGERPRINT_* key labels, and a .kl naming an unknown
+# label fails to parse and drops the device back to Generic.kl (which leaves
+# F17-F23 commented out), so the F-codes are mapped straight to HOME here.
+# Previously only 102/187/188/191 were mapped, so click (189), swipe
+# left/right (189/190) and double-tap/early-wake (192) touches were dropped.
 key 102    HOME    WAKEUP VIRTUAL
 key 187    HOME    WAKEUP VIRTUAL
 key 188    HOME    WAKEUP VIRTUAL
+key 189    HOME    WAKEUP VIRTUAL
+key 190    HOME    WAKEUP VIRTUAL
 key 191    HOME    WAKEUP VIRTUAL
+key 192    HOME    WAKEUP VIRTUAL

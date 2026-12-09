@@ -188,16 +188,24 @@ and was fixed at some point", not as "working today".
   load-bearing; changing either breaks blob loading.
 * Combined 32/64-bit builds rely on `ALLOW_MISSING_DEPENDENCIES := true` and
   `BUILD_BROKEN_DUP_RULES := true`.
-* Fingerprint/home touch (reported 2026-12-08, deferred — fix later):
-  touching the front fingerprint sensor does not reliably go to the
-  homescreen. The Goodix HAL (`gx_fpd` + `fingerprint@2.1`) runs and
-  reports ready, the `goodixfp` input device and `WAKEUP` HOME keylayout
-  are present, and there are no SELinux denials, but no prints are
-  enrolled after the `/data` format (enroll in Settings → Security →
-  Fingerprint). Whether a touch emits key events at all is unconfirmed
-  (on-device captures were lost to stdio buffering / session kills);
-  next step is a detached `setsid dd` or `getevent -c` capture on
-  `/dev/input/event5` while touching with the screen on.
+* Fingerprint/home touch (reported 2026-12-08; fix in tree, on-device
+  verification pending — device was unreachable when the fix was made):
+  touching the front fingerprint sensor (touch-only, not pressable) must go
+  to the homescreen. Chain: TA/preprocessor (gxFpDaemon via
+  libfpservice+gxfingerprint) converts a nav-mode touch into a key event on
+  the kernel `goodixfp` input device (tap=831->191, click=189->189,
+  double-tap/early-wake=832->192; kernel `GF_EARLY_WAKE` also sends F22/192
+  on touch while the screen is off), and InputReader maps it via
+  `configs/keylayout/goodixfp.kl`. Fixes applied: the .kl now maps every
+  touch code the daemon/kernel can emit (102/187/188/189/190/191/192) to
+  `HOME WAKEUP VIRTUAL` (previously 189/190/192 were unmapped and dropped
+  to Generic.kl), and `persist.sys.fp.navigation=1` /
+  `persist.asus.fp.wakeup=1` are set both in init.goodix.rc (post-fs-data)
+  and as system properties, since the daemon only enables nav mode if the
+  prop reads "1" at startup. Still to verify on device: enroll a print
+  (Settings → Security → Fingerprint; 0 prints enrolled after the /data
+  format), then `getevent -lp`/`getevent` on the goodixfp device while
+  touching with the screen on and off, and confirm HOME key events arrive.
 
 ## Maintenance
 
