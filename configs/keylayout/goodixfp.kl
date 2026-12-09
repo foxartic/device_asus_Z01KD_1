@@ -15,12 +15,12 @@
 # Android 11 has no FINGERPRINT_* key labels, and a .kl naming an unknown
 # label fails to parse and drops the device back to Generic.kl (which leaves
 # F17-F23 commented out), so the F-codes are mapped straight to HOME here.
-# Previously only 102/187/188/191 were mapped, so click (189), swipe
-# left/right (189/190) and double-tap/early-wake (192) touches were dropped.
-key 102    HOME    WAKEUP VIRTUAL
-key 187    HOME    WAKEUP VIRTUAL
-key 188    HOME    WAKEUP VIRTUAL
-key 189    HOME    WAKEUP VIRTUAL
-key 190    HOME    WAKEUP VIRTUAL
-key 191    HOME    WAKEUP VIRTUAL
-key 192    HOME    WAKEUP VIRTUAL
+# The only valid wake flag label in this Android release is WAKE; WAKEUP is
+# rejected by KeyLayoutMap and makes the parser discard the entire file.
+key 102    HOME    WAKE VIRTUAL
+key 187    HOME    WAKE VIRTUAL
+key 188    HOME    WAKE VIRTUAL
+key 189    HOME    WAKE VIRTUAL
+key 190    HOME    WAKE VIRTUAL
+key 191    HOME    WAKE VIRTUAL
+key 192    HOME    WAKE VIRTUAL

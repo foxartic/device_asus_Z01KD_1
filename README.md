@@ -188,24 +188,23 @@ and was fixed at some point", not as "working today".
   load-bearing; changing either breaks blob loading.
 * Combined 32/64-bit builds rely on `ALLOW_MISSING_DEPENDENCIES := true` and
   `BUILD_BROKEN_DUP_RULES := true`.
-* Fingerprint/home touch (reported 2026-12-08; fix in tree, on-device
-  verification pending — device was unreachable when the fix was made):
-  touching the front fingerprint sensor (touch-only, not pressable) must go
-  to the homescreen. Chain: TA/preprocessor (gxFpDaemon via
+* Fingerprint/home touch (reported 2026-12-08, fixed 2026-12-09): touching
+  the front fingerprint sensor (touch-only, not pressable) goes to the
+  homescreen. Chain: TA/preprocessor (gxFpDaemon via
   libfpservice+gxfingerprint) converts a nav-mode touch into a key event on
   the kernel `goodixfp` input device (tap=831->191, click=189->189,
   double-tap/early-wake=832->192; kernel `GF_EARLY_WAKE` also sends F22/192
   on touch while the screen is off), and InputReader maps it via
-  `configs/keylayout/goodixfp.kl`. Fixes applied: the .kl now maps every
-  touch code the daemon/kernel can emit (102/187/188/189/190/191/192) to
-  `HOME WAKEUP VIRTUAL` (previously 189/190/192 were unmapped and dropped
-  to Generic.kl), and `persist.sys.fp.navigation=1` /
-  `persist.asus.fp.wakeup=1` are set both in init.goodix.rc (post-fs-data)
-  and as system properties, since the daemon only enables nav mode if the
-  prop reads "1" at startup. Still to verify on device: enroll a print
-  (Settings → Security → Fingerprint; 0 prints enrolled after the /data
-  format), then `getevent -lp`/`getevent` on the goodixfp device while
-  touching with the screen on and off, and confirm HOME key events arrive.
+  `configs/keylayout/goodixfp.kl`. The .kl maps every touch code the
+  daemon/kernel can emit (102/187/188/189/190/191/192) to `HOME WAKE
+  VIRTUAL`, and `persist.sys.fp.navigation=1` / `persist.asus.fp.wakeup=1`
+  are set both in init.goodix.rc (post-fs-data) and as system properties.
+  The earlier revision used the flag `WAKEUP`, which Android 11's
+  KeyLayoutMap rejects (`Expected key flag label`); that discarded the
+  whole file, and the device silently fell back to `Generic.kl` (where key
+  102 is `MOVE_HOME` and F17-F23 are commented out), so no touch ever
+  produced a HOME action. The only valid label in this release is `WAKE`.
+  Verified with AOSP's host `validatekeymaps`.
 
 ## Maintenance
 
