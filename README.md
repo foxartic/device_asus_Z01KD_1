@@ -216,6 +216,19 @@ and was fixed at some point", not as "working today".
   fingerprint` shows `HAL deaths since last reboot: 0`, and a sensor tap
   resumes the launcher (`wm_set_resumed_activity ... QuickstepLauncher`).
   Fingerprint unlock and the touch-as-home gesture both work.
+* Fingerprint navigation disabled (2026-12-10): nav mode is the wrong
+  default for this sensor. It is touch-only (nothing to press), so every
+  finger contact emitted `HOME`: the enrollment screen and the lock screen
+  bounced to the launcher on each tap, which made the fingerprint reader
+  appear broken. `persist.sys.fp.navigation` now defaults to `0` in
+  `device.mk` and `init.goodix.rc`, so a touch only reaches the fingerprint
+  HAL. Verified live: after `setprop persist.sys.fp.navigation 0` and a
+  `ctl.restart gx_fpd`, `getevent -lt /dev/input/event5` stayed silent while
+  tapping the sensor (previously it emitted the mapped key). The
+  `goodixfp.kl` HOME mappings are kept so nav can be re-enabled per device
+  with `setprop persist.sys.fp.navigation 1` plus a daemon restart; clearing
+  that rc line would otherwise have no keylayout to fall back on (the
+  `Generic.kl` default is `MOVE_HOME`).
 * SELinux log flood (fixed 2026-12-09): the ASUS charger workqueue
   (`smb-lib.c` `asus_min_monitor_work`) polls `/cache/charger/CHGLimit` every
   60 s with `filp_open()`. Since `/cache` is `0770 system:cache`, the root
