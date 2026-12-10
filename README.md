@@ -204,28 +204,27 @@ and was fixed at some point", not as "working today".
      the device silently fell back to `Generic.kl` (where key 102 is
      `MOVE_HOME` and F17-F23 are commented out), so no touch produced a HOME
      action.
-  With the daemon reachable, nav mode made a touch emit HOME (`GF_IOC_SENDKEY`
-  on the kernel `goodixfp` input device: tap=831/191, click=189,
-  double-tap/early-wake=832/192). On a touch-only sensor that is unusable, so
-  the whole feature is off by default; see the next entry.
-* Fingerprint unusable, every touch went home (reported 2026-12-10, fixed
-  2026-12-10): the enrollment screen and the lock screen bounced to the
-  launcher on each tap. Three independent emitters had to be stopped:
-  1. gxFpDaemon navigation. `persist.sys.fp.navigation` gates the gesture
-     preprocessor; it is now `0` in `device.mk` and in both installed
-     `init.goodix.rc` copies, so libfpservice never emits 187..191.
-  2. Kernel early wake. `persist.asus.fp.wakeup=1` (kept: screen-off unlock
-     needs it) makes the driver report KEY_F22 on every touch. The old
-     `goodixfp.kl` mapped 192 to `HOME WAKE VIRTUAL`, so even with nav off a
-     tap went home. 192 is now `WAKEUP WAKE`: PhoneWindowManager consumes
-     KEYCODE_WAKEUP (clears `ACTION_PASS_TO_USER`) and only wakes the display,
-     so no HOME is ever delivered. Verified with `getevent -lt
-     /dev/input/event5` (events still arrive, but nothing navigates).
-  3. Image mode. gxFpDaemon itself sends KEY_HOME (102) on the GF_INT_KEY
+  With the daemon reachable, nav mode makes an idle touch emit HOME
+  (`GF_IOC_SENDKEY` on the kernel `goodixfp` input device: tap=831/191,
+  click=189, F17/F18=187/188). That is the device's home button and is kept
+  on (`persist.sys.fp.navigation=1`).
+* Fingerprint vs. home button (reported 2026-12-10, fixed 2026-12-10): with
+  every code mapped to HOME, the enrollment screen and biometric prompts
+  bounced to the launcher on each touch, so the reader appeared broken. Two
+  codes are not part of the home gesture and had to stop being HOME:
+  1. Kernel early wake. The driver reports KEY_F22 (192) on every touch,
+     including every sample while the fingerprint UI is up. The old
+     `goodixfp.kl` mapped it to `HOME WAKE VIRTUAL`, so a touch navigated even
+     with nav off. It is now `WAKEUP WAKE`: PhoneWindowManager consumes
+     KEYCODE_WAKEUP (clears `ACTION_PASS_TO_USER`) and only wakes the display.
+  2. Image mode. gxFpDaemon sends KEY_HOME (102) itself on the GF_INT_KEY
      finger-up during enroll/verify, which finished the enrollment activity
-     every time. 102 is now `WAKEUP WAKE` too. The 187..191 HOME mappings are
-     kept for opt-in nav (`setprop persist.sys.fp.navigation 1` plus a daemon
-     restart).
+     every time. 102 is now `WAKEUP WAKE` too.
+  `getevent -lt /dev/input/event5` on hardware shows the split: an idle tap
+  produces F21/F19 (nav -> HOME), while enrollment produces only F22, i.e.
+  the HAL suspends navigation during biometric sessions, so both features
+  coexist. Verified: idle tap goes home, enrollment of a second fingerprint
+  saves, and a screen-off tap wakes and unlocks.
 * Fingerprint enrollment failed at save (reported 2026-12-10, fixed
   2026-12-10): after the HOME events were gone, enrollment still ended in
   `onError(5)`; gxFpDaemon logged `saveRegister(),result:-1` immediately after

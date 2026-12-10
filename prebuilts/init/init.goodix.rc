@@ -7,12 +7,12 @@ on post-fs
 
 on post-fs-data
     setprop persist.asus.fp.wakeup 1
-    # Fingerprint navigation off: the sensor is touch-only, so nav mode turned
-    # every touch into a HOME key event. That made the sensor unusable for
-    # biometrics (each tap during enrollment or unlock dismissed the screen).
-    # Authentication is independent of nav; setting 0 keeps fingerprint
-    # working and stops the HOME injection. Set 1 to opt back in.
-    setprop persist.sys.fp.navigation 0
+    # Fingerprint navigation on: an idle sensor touch acts as HOME (the sensor
+    # is touch-only, this is the device's home key). gxFpDaemon/the HAL suspend
+    # nav while a biometric session is active, so enroll/verify is unaffected;
+    # goodixfp.kl maps the image-mode (102) and early-wake (192) codes to
+    # WAKEUP instead of HOME so those paths can never navigate.
+    setprop persist.sys.fp.navigation 1
 
 #ASUS_BSP+++: add for fingerprint
 service gx_fpd /system/vendor/bin/gxFpDaemon

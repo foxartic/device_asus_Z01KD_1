@@ -82,16 +82,25 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/prebuilts/init/init.goodix.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.goodix.rc \
 
 # Fingerprint navigation: gxFpDaemon's FpService constructor reads
-# persist.sys.fp.navigation at startup. With "1" the preprocessor turns a
-# sensor touch into a HOME key event on the goodixfp input device; with "0"
-# it leaves the sensor to the fingerprint HAL only. The sensor is touch-only
-# (no press), so nav mode fired HOME on every touch and made enrollment and
-# unlock impossible, so the property defaults to 0. init.goodix.rc enforces
-# the same value at post-fs-data; repeat it here so the value is already in
-# place when init loads properties, independent of rc trigger ordering.
+# persist.sys.fp.navigation at startup. With "1" the preprocessor turns an
+# idle sensor touch into a tap/click key event (F21/F19 -> HOME in
+# goodixfp.kl), which is the home button this device ships with. The HAL
+# suspends navigation while a biometric session (enroll/verify) is active, so
+# the sensor still only feeds the fingerprint HAL there; verified on hardware
+# (enroll completes, idle tap goes home).
+#
+# Two codes must never map to HOME, which is why they are WAKEUP in
+# goodixfp.kl: 192 (KEY_F22, kernel early wake, sent on every touch while the
+# fingerprint UI is up) and 102 (KEY_HOME, sent by the daemon itself on the
+# image-mode finger-up). With those mapped to HOME, enrollment bounced to the
+# launcher every time.
+#
+# init.goodix.rc enforces the same value at post-fs-data; repeat it here so the
+# value is already in place when init loads properties, independent of rc
+# trigger ordering.
 PRODUCT_PROPERTY_OVERRIDES += \
     persist.asus.fp.wakeup=1 \
-    persist.sys.fp.navigation=0
+    persist.sys.fp.navigation=1
 
 # Low power Whitelist
 PRODUCT_COPY_FILES += \

@@ -6,23 +6,21 @@
 #     GF_EARLY_WAKE path while the HAL has early wake armed
 #     (persist.asus.fp.wakeup=1). It reports KEY_F22 (192) on every touch,
 #     screen on or off.
-#   * gxFpDaemon's navigation mode, which turns sensor gestures into
-#     tap/click events (187..191). Navigation is off by default
-#     (persist.sys.fp.navigation=0), so those only appear if opted in.
+#   * gxFpDaemon's navigation mode, which turns an idle sensor touch into
+#     tap/click events (187..191 -> HOME). Navigation is on
+#     (persist.sys.fp.navigation=1) and the HAL suspends it while a biometric
+#     session is active, so these codes only appear when the touch is meant to
+#     act as the home key.
 #
-# 192 is the important one: mapping it to HOME made every touch while the
-# screen was on jump to the launcher, which broke fingerprint enrollment and
-# unlock. WAKEUP wakes the display from screen off and is dropped by
-# PhoneWindowManager (ACTION_PASS_TO_USER is cleared), so the sensor can wake
-# the phone without ever sending HOME.
+# 192 is the trap: the kernel reports KEY_F22 on every touch through the
+# early-wake path, including every sample during enrollment, so mapping it to
+# HOME aborted the enrollment screen. 102 is the same story from the daemon
+# side: it sends KEY_HOME itself on the image-mode finger-up (GF_INT_KEY).
+# Both are mapped to WAKEUP, which wakes the display from screen off and is
+# dropped by PhoneWindowManager (ACTION_PASS_TO_USER is cleared), so they can
+# never navigate.
 #
-# 102 is the second one: gxFpDaemon sends KEY_HOME (102) from image mode when
-# the sensor reports GF_INT_KEY (the finger-up signal during enroll/verify).
-# That finished the enrollment activity on every sample, so it is remapped to
-# WAKEUP as well. The daemon's navigation gestures use 187..191, not 102.
-#
-# 187..191 keep the HOME mapping for navigation opt-in: set
-# persist.sys.fp.navigation=1 and restart gx_fpd.
+# 187..191 are the real home gesture and stay mapped to HOME.
 #
 # Android 11 has no F13..F24 key labels, and a .kl naming an unknown label
 # fails to parse and drops the device back to Generic.kl (where F17..F23 are
