@@ -204,31 +204,40 @@ and was fixed at some point", not as "working today".
      the device silently fell back to `Generic.kl` (where key 102 is
      `MOVE_HOME` and F17-F23 are commented out), so no touch produced a HOME
      action.
-  With the daemon reachable, nav mode is active while the screen is on
-  (`persist.sys.fp.navigation=1` set in init.goodix.rc) and the
-  TA/preprocessor (libfpservice + gxfingerprint) converts a touch into
-  `GF_IOC_SENDKEY` on the kernel `goodixfp` input device (tap=831,
-  click=189, double-tap/early-wake=832; `GF_EARLY_WAKE` also sends F22 on
-  touch while the screen is off). `configs/keylayout/goodixfp.kl` maps every
-  code the daemon/kernel can emit (102/187/188/189/190/191/192) to `HOME
-  WAKE VIRTUAL`; the only valid wake label in this release is `WAKE`.
-  Verified on hardware: `validatekeymaps` reports Success, `dumpsys
-  fingerprint` shows `HAL deaths since last reboot: 0`, and a sensor tap
-  resumes the launcher (`wm_set_resumed_activity ... QuickstepLauncher`).
-  Fingerprint unlock and the touch-as-home gesture both work.
-* Fingerprint navigation disabled (2026-12-10): nav mode is the wrong
-  default for this sensor. It is touch-only (nothing to press), so every
-  finger contact emitted `HOME`: the enrollment screen and the lock screen
-  bounced to the launcher on each tap, which made the fingerprint reader
-  appear broken. `persist.sys.fp.navigation` now defaults to `0` in
-  `device.mk` and `init.goodix.rc`, so a touch only reaches the fingerprint
-  HAL. Verified live: after `setprop persist.sys.fp.navigation 0` and a
-  `ctl.restart gx_fpd`, `getevent -lt /dev/input/event5` stayed silent while
-  tapping the sensor (previously it emitted the mapped key). The
-  `goodixfp.kl` HOME mappings are kept so nav can be re-enabled per device
-  with `setprop persist.sys.fp.navigation 1` plus a daemon restart; clearing
-  that rc line would otherwise have no keylayout to fall back on (the
-  `Generic.kl` default is `MOVE_HOME`).
+  With the daemon reachable, nav mode made a touch emit HOME (`GF_IOC_SENDKEY`
+  on the kernel `goodixfp` input device: tap=831/191, click=189,
+  double-tap/early-wake=832/192). On a touch-only sensor that is unusable, so
+  the whole feature is off by default; see the next entry.
+* Fingerprint unusable, every touch went home (reported 2026-12-10, fixed
+  2026-12-10): the enrollment screen and the lock screen bounced to the
+  launcher on each tap. Three independent emitters had to be stopped:
+  1. gxFpDaemon navigation. `persist.sys.fp.navigation` gates the gesture
+     preprocessor; it is now `0` in `device.mk` and in both installed
+     `init.goodix.rc` copies, so libfpservice never emits 187..191.
+  2. Kernel early wake. `persist.asus.fp.wakeup=1` (kept: screen-off unlock
+     needs it) makes the driver report KEY_F22 on every touch. The old
+     `goodixfp.kl` mapped 192 to `HOME WAKE VIRTUAL`, so even with nav off a
+     tap went home. 192 is now `WAKEUP WAKE`: PhoneWindowManager consumes
+     KEYCODE_WAKEUP (clears `ACTION_PASS_TO_USER`) and only wakes the display,
+     so no HOME is ever delivered. Verified with `getevent -lt
+     /dev/input/event5` (events still arrive, but nothing navigates).
+  3. Image mode. gxFpDaemon itself sends KEY_HOME (102) on the GF_INT_KEY
+     finger-up during enroll/verify, which finished the enrollment activity
+     every time. 102 is now `WAKEUP WAKE` too. The 187..191 HOME mappings are
+     kept for opt-in nav (`setprop persist.sys.fp.navigation 1` plus a daemon
+     restart).
+* Fingerprint enrollment failed at save (reported 2026-12-10, fixed
+  2026-12-10): after the HOME events were gone, enrollment still ended in
+  `onError(5)`; gxFpDaemon logged `saveRegister(),result:-1` immediately after
+  `qseecomd: avc denied { write } ... name="0" dev="mmcblk0p62"`. mmcblk0p62 is
+  /persist: the Goodix TA stores templates through qseecomd, but the device
+  tree's `/persist(/.*)? rootfs` catch-all overrode the legacy-um mapping
+  (`/mnt/vendor/persist/data -> persist_drm_file`), so `tee` could not create
+  files in `/persist/data/0`. `sepolicy/vendor/file_contexts` now labels
+  `/persist/data` (recursively) as `persist_drm_file`, whose create perms
+  qseecomd.te already grants `tee`. Verified live with `chcon -R
+  u:object_r:persist_drm_file:s0 /persist/data`: enrollment saved
+  (`dumpsys fingerprint` count=1) and a screen-off tap wakes and unlocks.
 * SELinux log flood (fixed 2026-12-09): the ASUS charger workqueue
   (`smb-lib.c` `asus_min_monitor_work`) polls `/cache/charger/CHGLimit` every
   60 s with `filp_open()`. Since `/cache` is `0770 system:cache`, the root

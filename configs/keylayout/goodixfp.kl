@@ -1,26 +1,37 @@
 # Goodix fingerprint sensor (kernel input device "goodixfp", fphandle.c).
-# The sensor is touch-only (not pressable): a finger touch must act as HOME.
-# The key codes below are the REPORT side of the kernel key_map (val -> report):
-#   102 KEY_HOME     direct HOME event
-#   187 KEY_F17      swipe up    (daemon val 827)
-#   188 KEY_F18      swipe down  (daemon val 828)
-#   189 KEY_F19      click / swipe left (daemon val 189 CLICK and 829 LEFT
-#                    both report F19; the kernel cannot tell them apart)
-#   190 KEY_F20      swipe right (daemon val 830)
-#   191 KEY_F21      tap         (daemon val 831; device_send_key() converts
-#                    every HOME/MENU/BACK press into this TAP event)
-#   192 KEY_F22      double tap  (daemon val 832; also sent by the kernel
-#                    gf_irq early-wake path (GF_EARLY_WAKE) on touch while
-#                    the screen is off)
-# Android 11 has no FINGERPRINT_* key labels, and a .kl naming an unknown
-# label fails to parse and drops the device back to Generic.kl (which leaves
-# F17-F23 commented out), so the F-codes are mapped straight to HOME here.
-# The only valid wake flag label in this Android release is WAKE; WAKEUP is
-# rejected by KeyLayoutMap and makes the parser discard the entire file.
-key 102    HOME    WAKE VIRTUAL
+# The sensor is touch-only (not pressable). Two independent sources can emit
+# key codes on this device:
+#
+#   * the kernel driver's own key_map (val -> report), used by the
+#     GF_EARLY_WAKE path while the HAL has early wake armed
+#     (persist.asus.fp.wakeup=1). It reports KEY_F22 (192) on every touch,
+#     screen on or off.
+#   * gxFpDaemon's navigation mode, which turns sensor gestures into
+#     tap/click events (187..191). Navigation is off by default
+#     (persist.sys.fp.navigation=0), so those only appear if opted in.
+#
+# 192 is the important one: mapping it to HOME made every touch while the
+# screen was on jump to the launcher, which broke fingerprint enrollment and
+# unlock. WAKEUP wakes the display from screen off and is dropped by
+# PhoneWindowManager (ACTION_PASS_TO_USER is cleared), so the sensor can wake
+# the phone without ever sending HOME.
+#
+# 102 is the second one: gxFpDaemon sends KEY_HOME (102) from image mode when
+# the sensor reports GF_INT_KEY (the finger-up signal during enroll/verify).
+# That finished the enrollment activity on every sample, so it is remapped to
+# WAKEUP as well. The daemon's navigation gestures use 187..191, not 102.
+#
+# 187..191 keep the HOME mapping for navigation opt-in: set
+# persist.sys.fp.navigation=1 and restart gx_fpd.
+#
+# Android 11 has no F13..F24 key labels, and a .kl naming an unknown label
+# fails to parse and drops the device back to Generic.kl (where F17..F23 are
+# commented out), so the daemon codes are mapped to HOME rather than their
+# F-code names. The only valid wake flag label in this release is WAKE.
+key 102    WAKEUP  WAKE
 key 187    HOME    WAKE VIRTUAL
 key 188    HOME    WAKE VIRTUAL
 key 189    HOME    WAKE VIRTUAL
 key 190    HOME    WAKE VIRTUAL
 key 191    HOME    WAKE VIRTUAL
-key 192    HOME    WAKE VIRTUAL
+key 192    WAKEUP  WAKE

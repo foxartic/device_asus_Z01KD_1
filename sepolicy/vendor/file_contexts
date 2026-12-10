@@ -100,3 +100,11 @@
 # specificity, not order, decides at load time.)
 /persist/sensors(/.*)? u:object_r:sensors_persist_file:s0
 /persist/rfs(/.*)?     u:object_r:persist_rfs_file:s0
+
+# /persist/data holds the QSEE/DRM file store. legacy-um maps its Treble path
+# (/mnt/vendor/persist/data) to persist_drm_file; here the rootfs catch-all
+# won, so qseecomd (tee) was denied creating files in /persist/data/0 and the
+# Goodix TA could not save fingerprint templates (enrollment ended in
+# onError(5), "saveRegister(),result:-1"). qseecomd.te already grants tee
+# create_dir_perms/create_file_perms on persist_drm_file.
+/persist/data(/.*)?    u:object_r:persist_drm_file:s0
