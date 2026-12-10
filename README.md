@@ -150,8 +150,9 @@ encryption, policy v1 (`fileencryption=aes-256-xts:aes-256-cts:v1`): the
 4.4.78 kernel only has ext4-integrated fscrypt (no generic `fs/crypto` v2,
 and its policy handler requires version 0), and Android 11 libfscrypt
 rejects the CAF `+inlinecrypt_legacy` token, so file contents are kernel
-AES-256-XTS and filenames AES-256-CTS (both `=y` in the defconfig; the ICE
-block is unused for file contents). This device has no `metadata`
+AES-256-XTS and filenames AES-256-CTS (both selected by
+`CONFIG_EXT4_ENCRYPTION=y` in the defconfig and verified `=y` in the running
+kernel's `/proc/config.gz`; the ICE block is unused for file contents). This device has no `metadata`
 partition, so there is no metadata encryption and DE/CE keys live under
 `/data/metadata`. Adopted microSD (vfat) keeps `encryptable=footer`
 (dm-crypt), independent of FBE. Enabling FBE was not boot-verified when
