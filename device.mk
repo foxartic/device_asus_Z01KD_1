@@ -216,9 +216,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.graphics.mapper@2.0-impl
 
-# RIL: without this rild takes the no-ril path and never registers IRadio
+# RIL: without this rild takes the no-ril path and never registers IRadio.
+# Also default both slots to LTE/GSM/WCDMA. Nothing else set the mode, so the
+# framework fell back to WCDMA-preferred, which leaves an LTE-only SIM (Jio,
+# for example) unable to register at all even though the SIM reads fine.
+# Both slots are LTE-capable in hardware, but the radio is dual-standby with a
+# single LTE stack: only one SIM can hold LTE at a time, the other falls back
+# to GSM/WCDMA.
 PRODUCT_PROPERTY_OVERRIDES += \
-    rild.libpath=/vendor/lib64/libril-qc-qmi-1.so
+    rild.libpath=/vendor/lib64/libril-qc-qmi-1.so \
+    ro.telephony.default_network=9,9
 
 # 1080x1920 at 401 ppi. Nothing sets ro.sf.lcd_density - init.qcom.early_boot.sh
 # never reaches set_density_by_fb - so SurfaceFlinger falls back to 160 dpi and

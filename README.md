@@ -229,6 +229,23 @@ and was fixed at some point", not as "working today".
   `vendor_wigig_core_prop` (WiGig hardware is absent; the type is invisible to
   vendor policy, so it cannot be fixed from the device tree).
 
+* Dual-SIM data (investigated 2026-12-10): the ZE554KL is 4G + 3G/2G
+  dual-standby with a single LTE stack, so only one SIM can be on LTE at a
+  time (ASUS spec: both slots do 3G/4G, but only one at once). An LTE-only
+  SIM such as Jio must therefore be the SIM holding LTE; the other slot
+  falls back to GSM/WCDMA. If an LTE-only SIM reports "no service" while
+  both SIMs show `LOADED`, check that it is the default data SIM
+  (`multi_sim_data_call`) and that its mode excludes nothing it needs -
+  `preferred_network_mode<n>` 9 (LTE/GSM/WCDMA) is correct. A stale modem
+  state can also leave a SIM on a forbidden cell after a SIM swap; a reboot
+  (or airplane mode toggle) re-runs NAS selection. Registration working but
+  data still dead is usually the operator: Jio answers
+  `connectivitycheck.gstatic.com/generate_204` with
+  `302 -> jio.com/BalanceExhaust` when the plan is exhausted, which looks
+  like "no internet" but is not a ROM fault.
+  `ro.telephony.default_network=9,9` gives clean installs the right
+  starting point; the per-SIM mode is user data and survives updates.
+
 ## Maintenance
 
 1. After touching the payload or install rules: `vendor/asus/Z01KD_1/check-blobs.sh`.
