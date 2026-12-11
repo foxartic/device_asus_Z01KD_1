@@ -145,26 +145,24 @@ recorded in `BoardConfig.mk`:
 and `misc` from `by-name/*`, plus sdcard and USB OTG. `userdata` and `cache`
 are ext4 only: the ze554kl defconfigs do not enable `CONFIG_F2FS_FS` (the built
 kernel contains `# CONFIG_F2FS_FS is not set`), so an f2fs `/data` cannot be
-mounted and the ROM stays on the boot animation. `/data` uses file-based
-encryption, policy v1 (`fileencryption=aes-256-xts:aes-256-cts:v1`): the
-4.4.78 kernel only has ext4-integrated fscrypt (no generic `fs/crypto` v2,
-and its policy handler requires version 0), and Android 11 libfscrypt
-rejects the CAF `+inlinecrypt_legacy` token, so file contents are kernel
-AES-256-XTS and filenames AES-256-CTS (both selected by
-`CONFIG_EXT4_ENCRYPTION=y` in the defconfig and verified `=y` in the running
-kernel's `/proc/config.gz`; the ICE block is unused for file contents). This device has no `metadata`
-partition, so there is no metadata encryption and DE/CE keys live under
-`/data/metadata`. Adopted microSD (vfat) keeps `encryptable=footer`
-(dm-crypt), independent of FBE. Enabling FBE was not boot-verified when
-written; the first build must be tested on a formatted `/data` (first-boot
-encryption by vold, lockscreen credential unlock, recovery decryption).
+mounted and the ROM stays on the boot animation. `/data` uses footer
+FDE (`encryptable=footer`), not file-based encryption. FBE v1 was tried
+in `bf8e869` and verified to hang vold during first-boot setup on an
+empty ext4 `/data` (init stalls in post-fs-data: no ADB, no bootanim;
+reproduced with stock and source-built kernels, 2026-12-11), while the
+pre-FBE footer system boots cleanly on the same `/data`. FBE is deferred
+until that vold/FsCrypt hang is diagnosed. Note this device has no
+`metadata` partition and the 4.4.78 kernel only has ext4-integrated
+fscrypt v1, which constrained the FBE attempt.
 
 Flash the OTA zip from recovery (clean flash when coming from stock), or
 `fastboot flash boot boot.img` / `fastboot flash recovery recovery.img` for the
-images. Any build with the FBE fstab requires formatting `/data` first
-(`fastboot format userdata` or recovery "format data"): vold cannot convert
-an existing unencrypted `/data` in place, and a dirty `/data` will not mount
-as credential-encrypted. Wiping `persist` is not required and not recommended.
+images. When wiping, format `/data` as **ext4** (recovery "format data"
+with ext4 selected, or the recovery shell's `mke2fs -t ext4`): never
+format it as F2FS (the kernel cannot mount it), and avoid flashing a
+host-built `userdata.img`/`fastboot -w` image whose ext4 feature flags
+this kernel's libfs_mgr rejects as an invalid superblock. Wiping
+`persist` is not required and not recommended.
 
 ## Hardware status
 
