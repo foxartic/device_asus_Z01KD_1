@@ -7,14 +7,23 @@
 /dev/block/bootdevice/by-name/vendor                   /vendor                ext4    ro,barrier=1                                wait,recoveryonly
 # ext4 only: the ze554kl kernel is built with "# CONFIG_F2FS_FS is not set",
 # so an f2fs /data never mounts and the ROM stalls at the boot animation.
-# Footer FDE (dm-crypt), NOT FBE: file-based encryption (tried in bf8e869,
-# fileencryption=aes-256-xts:aes-256-cts:v1) hangs vold during first-boot
-# setup on an empty ext4 /data with this kernel/vendor combo - init stalls
-# in post-fs-data before ADB/bootanim (verified on hardware 2026-12-11 with
-# stock and source-built kernels; the pre-FBE footer system boots cleanly
-# on the same /data). Revisit FBE once the vold/FsCrypt hang is diagnosed.
-# Format /data as ext4 when wiping (never F2FS: no F2FS support in kernel).
-/dev/block/bootdevice/by-name/userdata                 /data                  ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check,encryptable=footer,quota
+# FBE v1: this kernel has ext4-integrated fscrypt only (fs/ext4/crypto*.c,
+# no generic fs/crypto, and crypto_policy.c requires policy version 0), so
+# v2 policies cannot work. Android 11 libfscrypt also rejects the old CAF
+# "+inlinecrypt_legacy" token ("Unknown flag"), so contents use the kernel's
+# AES-256-XTS (CONFIG_CRYPTO_XTS=y, ARMv8 CE) and filenames AES-256-CTS
+# (CONFIG_CRYPTO_CTS=y); the sdm660 ICE block is not used for file contents.
+# There is no metadata partition on this device (checked /dev/block/by-name),
+# so no metadata_encryption/keydirectory: DE/CE keys live under
+# /data/metadata. Verified booting on hardware (2026-12-12, stock and
+# source-built kernels) PROVIDED /data is ext4 formatted by the recovery's
+# mke2fs. Host-built userdata images (fastboot -w / userdata.img from a
+# modern mke2fs) carry feature flags this kernel's libfs_mgr rejects as an
+# invalid superblock and stall init in post-fs-data - never format /data
+# that way; format in recovery (ext4) instead. The sdcard1 line below keeps
+# encryptable=footer: adopted vfat storage is still dm-crypt, independent
+# of FBE.
+/dev/block/bootdevice/by-name/userdata                 /data                  ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check,quota,formattable,fileencryption=aes-256-xts:aes-256-cts:v1
 /dev/block/bootdevice/by-name/cache                    /cache                 ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check
 /dev/block/zram0                                      none                   swap    defaults                                             zramsize=2147483648
 /dev/block/bootdevice/by-name/boot                     /boot                  emmc    defaults                                             recoveryonly
