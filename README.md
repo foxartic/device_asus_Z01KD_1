@@ -164,6 +164,20 @@ host-built `userdata.img`/`fastboot -w` image whose ext4 feature flags
 this kernel's libfs_mgr rejects as an invalid superblock. Wiping
 `persist` is not required and not recommended.
 
+If the phone keeps booting back into recovery after installing from
+recovery, a stale `boot-recovery` BCB command in `misc` is being obeyed
+by the bootloader. Reboot via recovery's own **Reboot → System** (which
+clears the BCB), or clear the command field from **Advanced → Terminal**
+in recovery (no PC tools needed):
+
+```sh
+dd if=/dev/zero of=/dev/block/bootdevice/by-name/misc bs=32 count=1 conv=notrunc
+```
+
+then Reboot → System. From a PC, `fastboot erase misc` does the same.
+Do not remove the `misc` partition or its fstab entry — recovery needs
+it to clear BCB commands.
+
 ## Hardware status
 
 Nothing here was re-verified in the session that produced this tree except
