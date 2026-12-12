@@ -44,6 +44,10 @@ TARGET_USES_HWC2 := true
 
 # Assert
 TARGET_OTA_ASSERT_DEVICE := ASUS_Z01KD_1,Z01K,Z01KD_1,Z01KD,ASUS_Z01KDA,ZE554KL
+# Device-specific releasetools (releasetools.py in this directory):
+# FullOTA_InstallEnd clears the stale BCB command at end of install
+# (bootloader never clears it -> post-flash reboot loops to recovery).
+TARGET_RELEASETOOLS_EXTENSIONS := $(DEVICE_PATH)
 
 # Bootloader
 TARGET_NO_BOOTLOADER := true
