@@ -7,15 +7,17 @@
 /dev/block/bootdevice/by-name/vendor                   /vendor                ext4    ro,barrier=1                                wait,recoveryonly
 # ext4 only: the ze554kl kernel is built with "# CONFIG_F2FS_FS is not set",
 # so an f2fs /data never mounts and the ROM stalls at the boot animation.
-# Footer FDE (dm-crypt). FBE was removed after hardware testing: clean
-# FBE installs stall init in post-fs-data before vold creates
-# /data/metadata (both kernels, recovery-formatted ext4). Do not
-# re-enable fileencryption until that first-boot hang is root-caused.
-# Host-built userdata images (fastboot -w / userdata.img from a modern
-# mke2fs) carry feature flags this kernel's libfs_mgr rejects as an
-# invalid superblock and stall init in post-fs-data - never format /data
-# that way; format in recovery (ext4) instead.
-/dev/block/bootdevice/by-name/userdata                 /data                  ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check,encryptable=footer,quota
+# FBE v1 (software crypto): this kernel has ext4-integrated fscrypt
+# only (fs/ext4/crypto*.c, no generic fs/crypto, policy version 0
+# only), and Android 11 libfscrypt rejects the CAF
+# "+inlinecrypt_legacy" token, so contents use kernel AES-256-XTS
+# and filenames AES-256-CTS; PFK/ICE are off in the defconfig
+# (ze554kl-fbe.fragment). No metadata partition exists, so no
+# metadata_encryption/keydirectory: DE/CE keys live under
+# /data/metadata. Format /data ext4 in recovery only - host-built
+# userdata images (fastboot -w / modern mke2fs) carry feature flags
+# this kernel's libfs_mgr rejects and stall init in post-fs-data.
+/dev/block/bootdevice/by-name/userdata                 /data                  ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check,quota,formattable,fileencryption=aes-256-xts:aes-256-cts:v1
 /dev/block/bootdevice/by-name/cache                    /cache                 ext4    noatime,nosuid,nodev,barrier=1,noauto_da_alloc      wait,check
 /dev/block/zram0                                      none                   swap    defaults                                             zramsize=2147483648
 /dev/block/bootdevice/by-name/boot                     /boot                  emmc    defaults                                             recoveryonly
