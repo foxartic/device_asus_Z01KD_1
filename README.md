@@ -145,19 +145,14 @@ recorded in `BoardConfig.mk`:
 and `misc` from `by-name/*`, plus sdcard and USB OTG. `userdata` and `cache`
 are ext4 only: the ze554kl defconfigs do not enable `CONFIG_F2FS_FS` (the built
 kernel contains `# CONFIG_F2FS_FS is not set`), so an f2fs `/data` cannot be
-mounted and the ROM stays on the boot animation. `/data` uses file-based
-encryption, policy v1 (`fileencryption=aes-256-xts:aes-256-cts:v1`): the
-4.4.78 kernel only has ext4-integrated fscrypt (no generic `fs/crypto` v2,
-and its policy handler requires version 0), and Android 11 libfscrypt
-rejects the CAF `+inlinecrypt_legacy` token, so file contents are kernel
-AES-256-XTS and filenames AES-256-CTS (both selected by
-`CONFIG_EXT4_ENCRYPTION=y` in the defconfig and verified `=y` in the running
-kernel's `/proc/config.gz`; the ICE block is unused for file contents). This
-device has no `metadata` partition, so there is no metadata encryption and
-DE/CE keys live under `/data/metadata`. Adopted microSD (vfat) keeps
-`encryptable=footer` (dm-crypt), independent of FBE. FBE is verified booting
-on hardware (2026-12-12) with both stock and source-built kernels, provided
-`/data` is ext4 formatted by the recovery's own mke2fs (see below).
+mounted and the ROM stays on the boot animation. `/data` uses footer
+FDE (`encryptable=footer`, dm-crypt). FBE was removed after hardware
+testing (2026-12): clean FBE installs stall init in post-fs-data
+before vold creates `/data/metadata` (both stock and source-built
+kernels, recovery-formatted ext4), while the footer system boots
+cleanly. Do not re-enable `fileencryption` until that first-boot
+hang is root-caused with live logs. Adopted microSD (vfat) also keeps
+`encryptable=footer` (dm-crypt).
 
 Flash the OTA zip from recovery (clean flash when coming from stock), or
 `fastboot flash boot boot.img` / `fastboot flash recovery recovery.img` for the
